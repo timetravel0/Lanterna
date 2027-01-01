@@ -23,7 +23,11 @@ if "--map" in sys.argv:
     i = sys.argv.index("--map")
     run("tools/build_map.py", *sys.argv[i + 1:i + 6])
 else:
-    run("tools/build_map.py", "Bologna centro", "44.48", "11.32", "44.52", "11.38")
+    try:
+        run("tools/build_map.py", "Bologna centro", "44.48", "11.32", "44.52", "11.38")
+    except subprocess.CalledProcessError:
+        print("Overpass non disponibile. Provo la regione alpina di esempio.",flush=True)
+        run("tools/region.py")
 if "--choose" in sys.argv:
     run("tools/choose_packs.py")
 elif "--preset" in sys.argv:

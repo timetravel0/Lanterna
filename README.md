@@ -14,7 +14,13 @@ bilingual Italian/English, built for home and family: one search for
 practical guides, basic health, cooking, school, dictionary, your local
 map and family games — no account, no subscription, nothing for sale.
 
-## Stato / Status
+## 1.0.0-rc1 · collaudo aperto
+
+[Primo avvio e USB](docs/installazione.md) · [Misure e residuali](docs/avanzamento.md) · [Build](docs/bundle.md)
+
+Python 3.12 con dipendenze da requirements.txt oppure eseguibile locale. Il wizard propone guide senza rete, ampliamento online, mappe, giochi e vault. Windows, macOS, supporto fisico e telefono reale attendono verifica. Nessuna release stabile dichiarata.
+
+## Storico / History
 
 - **v0.9.0**: scelta granulare pack (catalogo, preset leggera/casa/
   famiglia/completa, pagina `/packs`) + mappa di cosa manca alla USB
@@ -70,12 +76,12 @@ account. Telefono/tablet: `lanterna --lan` e codice di abbinamento.
 
 **Repo solo strumenti, mai dati scaricati**: pack, Core e mappa si
 ottengono con un comando dalle fonti ufficiali:
-`python tools/setup_all.py` (oppure `--light` per il solo Core).
+`python tools/setup_all.py` (oppure `--light` per Core ampliato e mappa).
 
 ## Prova l'MVP / Try the MVP
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install libzim
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python tools/build_core.py
 .venv/bin/python tools/run_gate.py
 ```

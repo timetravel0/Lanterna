@@ -7,6 +7,7 @@ Inputs: dist folder, port, lan flag, pairing code.
 Outputs: HTML search page, /health.json, /map.svg. No external requests.
 Residual: HTTPS on LAN and native app shell come later.
 """
+
 import html, json, secrets, socket
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -17,21 +18,35 @@ from .reading import diagram, CONTROLS
 from .search import search_all
 from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
+
 def render(dist: Path, query: str = "", private=True, kids=False) -> str:
     results = search_all(dist, query, private=private) if query else []
     if kids:
         from .guides import GUIDES
         from .content import DOCUMENTS
-        results=[vars(doc) for doc in DOCUMENTS+GUIDES if doc.area in ('Scuola','School') and
-                 query.casefold() in (doc.title+' '+doc.body).casefold()]
+
+        results = [
+            vars(doc)
+            for doc in DOCUMENTS + GUIDES
+            if doc.area in ("Scuola", "School")
+            and query.casefold() in (doc.title + " " + doc.body).casefold()
+        ]
     items = "".join(
         f"<article><h2>{html.escape(r['title'])}</h2>"
-        f"<p>{html.escape(r.get('body',''))}</p>{diagram(r.get('id'))}"
-        f"<small>{html.escape(r.get('area',''))} · {html.escape(r.get('source',''))} · "
-        f"{html.escape(r.get('license',''))} · {html.escape(r.get('origin',''))}</small></article>"
-        for r in results) or ("<p>Nessun risultato / No results.</p>" if query else
-        "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, farmacia.</p><p><a href='/packs'>Scegli cosa scaricare (pack)</a></p>"
-        + ('<p><a href="/map.svg">Apri la mappa regionale offline</a></p>' if (dist / "map.svg").exists() else ""))
+        f"<p>{html.escape(r.get('body', ''))}</p>{diagram(r.get('id'))}"
+        f"<small>{html.escape(r.get('area', ''))} · {html.escape(r.get('source', ''))} · "
+        f"{html.escape(r.get('license', ''))} · {html.escape(r.get('origin', ''))}</small></article>"
+        for r in results
+    ) or (
+        "<p>Nessun risultato / No results.</p>"
+        if query
+        else "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, farmacia.</p><p><a href='/packs'>Scegli cosa scaricare (pack)</a></p>"
+        + (
+            '<p><a href="/map.svg">Apri la mappa regionale offline</a></p>'
+            if (dist / "map.svg").exists()
+            else ""
+        )
+    )
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanterna — libreria offline</title>
@@ -47,14 +62,18 @@ footer{{text-align:center;padding:28px}}a{{color:#93c5fd}}</style></head><body><
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
 </body></html>"""
 
+
 def render_packs(dist: Path) -> str:
     rows = "".join(
         f"<article><h2>{'✓ ' if r['installed'] else ''}{html.escape(r['title'])}</h2>"
-        f"<small>{r['key']} · ~{r['approx_mb']} MB · {r.get('area','')}/{r.get('lang','')} · "
+        f"<small>{r['key']} · ~{r['approx_mb']} MB · {r.get('area', '')}/{r.get('lang', '')} · "
         f"{html.escape(r['license'])} · {'installato' if r['installed'] else 'da scaricare: python tools/choose_packs.py --packs ' + r['key']}</small></article>"
-        for r in catalog_status(dist))
-    presets = "".join(f"<p><strong>{name}</strong> ~{estimate_mb(p['packs'])} MB — {html.escape(p['title'])}</p>"
-                      for name, p in PRESETS.items())
+        for r in catalog_status(dist)
+    )
+    presets = "".join(
+        f"<p><strong>{name}</strong> ~{estimate_mb(p['packs'])} MB — {html.escape(p['title'])}</p>"
+        for name, p in PRESETS.items()
+    )
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Lanterna — pack</title>
 <style>body{{font-family:system-ui;margin:0;background:#0b1220;color:#f4f6fb}}
@@ -66,36 +85,50 @@ Scelta granulare o preset, poi checksum verificato a download finito.</p>{preset
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
 </body></html>"""
 
+
 def lan_ip() -> str:
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("192.168.1.1", 80)); ip = s.getsockname()[0]; s.close()
+        s.connect(("192.168.1.1", 80))
+        ip = s.getsockname()[0]
+        s.close()
         return ip
     except OSError:
         return "127.0.0.1"
 
-def make_server(dist: Path, port: int = 8765, lan: bool = False,
-                pairing_code: str | None = None) -> HTTPServer:
+
+def make_server(
+    dist: Path, port: int = 8765, lan: bool = False, pairing_code: str | None = None
+) -> HTTPServer:
     host = "0.0.0.0" if lan else "127.0.0.1"
-    setup=Setup(dist)
+    setup = Setup(dist)
+
     class Handler(BaseHTTPRequestHandler):
         def _authorised(self, params) -> bool:
             if not lan or not pairing_code:
                 return True
-            given = params.get("code", [""])[0] or self.headers.get("X-Lanterna-Code", "")
+            given = params.get("code", [""])[0] or self.headers.get(
+                "X-Lanterna-Code", ""
+            )
             return secrets.compare_digest(given, pairing_code)
+
         def do_POST(self):
-            origin='http://127.0.0.1:'+str(self.server.server_port)
-            if (lan or self.path!='/setup' or self.headers.get('Origin')!=origin
-                    or self.headers.get('Host')!=origin[7:] or self.headers.get('Content-Type')!='application/json'):
+            origin = "http://127.0.0.1:" + str(self.server.server_port)
+            if (
+                lan
+                or self.path != "/setup"
+                or self.headers.get("Origin") != origin
+                or self.headers.get("Host") != origin[7:]
+                or self.headers.get("Content-Type") != "application/json"
+            ):
                 return self.send_error(403)
             try:
-                size=int(self.headers.get('Content-Length',0))
-                if not 0<size<8192:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size < 8192:
                     return self.send_error(413)
                 setup.start(json.loads(self.rfile.read(size)))
-            except (TypeError,ValueError,KeyError) as ex:
-                msg=str(ex).encode()
+            except (TypeError, ValueError, KeyError) as ex:
+                msg = str(ex).encode()
                 self.send_response(400)
                 self.end_headers()
                 self.wfile.write(msg)
@@ -104,65 +137,131 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
             self.end_headers()
 
         def do_GET(self):
+            if not lan and self.headers.get("Host") not in (
+                f"127.0.0.1:{self.server.server_port}",
+                f"localhost:{self.server.server_port}",
+            ):
+                return self.send_error(403)
             parsed = urlparse(self.path)
             params = parse_qs(parsed.query)
             if parsed.path == "/health.json":
-                body = json.dumps({"name": "lanterna", "version": __version__,
-                                   "status": "ok", "lan": lan}).encode()
+                body = json.dumps(
+                    {
+                        "name": "lanterna",
+                        "version": __version__,
+                        "status": "ok",
+                        "core_ready": setup.ok,
+                        "lan": lan,
+                    }
+                ).encode()
                 ctype = "application/json"
             elif not self._authorised(params):
-                body = ("<h1>Lanterna</h1><p>Serve il codice di abbinamento mostrato "
-                        "sul computer di casa: aggiungi ?code=CODICE all'indirizzo.</p>").encode()
+                body = (
+                    "<h1>Lanterna</h1><p>Serve il codice di abbinamento mostrato "
+                    "sul computer di casa: aggiungi ?code=CODICE all'indirizzo.</p>"
+                ).encode()
                 ctype = "text/html; charset=utf-8"
-                self.send_response(401); self.send_header("Content-Type", ctype)
-                self.send_header("Content-Length", str(len(body))); self.end_headers()
-                self.wfile.write(body); return
-            elif not lan and parsed.path == '/progress':
-                body=json.dumps(setup.state).encode()
-                ctype='application/json'
-            elif not lan and (parsed.path == '/setup' or not setup.ok):
-                body=setup.page().encode()
-                ctype='text/html; charset=utf-8'
+                self.send_response(401)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            elif not lan and parsed.path == "/progress":
+                body = json.dumps(setup.state).encode()
+                ctype = "application/json"
+            elif not lan and (parsed.path == "/setup" or not setup.ok):
+                body = setup.page().encode()
+                ctype = "text/html; charset=utf-8"
             elif not setup.ok:
-                body=b'Lanterna: setup locale / local setup'
-                ctype='text/plain'
-            elif parsed.path in ('/games/order','/games/pairs'):
-                body=Path(__file__).with_name('games.html').read_bytes()
-                ctype='text/html; charset=utf-8'
-            elif not lan and parsed.path=="/routes" and (dist/"roads.db").exists():
-                from .roads import planner
-                body=planner(dist,params).encode()
-                ctype="text/html; charset=utf-8"
-            elif parsed.path == "/packs":
-                body = render_packs(dist).encode(); ctype = "text/html; charset=utf-8"
-            elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
-                body = (dist / "map.svg").read_bytes(); ctype = "image/svg+xml"
-            else:
-                prefs=dist/'settings.json'
-                cfg=json.loads(prefs.read_text()) if prefs.exists() else {}
-                kids='kids' in params
-                page=render(dist, params.get("q", [""])[0],private=not lan and not kids and cfg.get('vault',True),kids=kids)
-                if kids:
-                    page=page.replace('<form>','<form><input type="hidden" name="kids" value="1">')
-                if cfg.get('lang')=='en':
-                    page=page.replace('<html lang="it">','<html lang="en">').replace('la biblioteca di casa','your home library').replace('Una domanda, Wi-Fi spento…','Ask a question offline…')
-                for game,label in [('order','In ordine'),('pairs','Coppie')]:
-                    if game in cfg.get('games',[]):
-                        page=page.replace('</main>',f'<p><a href="/games/{game}">HiddenBytes · {label}</a></p></main>')
-                if not lan:
-                    page=page.replace('</main>','<a href="/setup">Configura / Setup</a></main>')
-                    if (dist/"roads.db").exists():
-                        page=page.replace("</main>",'<p><a href="/routes">Percorsi / Routes · © OpenStreetMap contributors</a></p></main>')
-                else:
-                    page=page.replace('<form>',f'<form><input type="hidden" name="code" value="{pairing_code}">').replace("href='/packs'",f'href="/packs?code={pairing_code}"').replace('href="/map.svg"',f'href="/map.svg?code={pairing_code}"')
-                body=page.encode()
+                body = b"Lanterna: setup locale / local setup"
+                ctype = "text/plain"
+            elif parsed.path in ("/games/order", "/games/pairs"):
+                body = Path(__file__).with_name("games.html").read_bytes()
                 ctype = "text/html; charset=utf-8"
-            self.send_response(200); self.send_header("Cache-Control","no-store"); self.send_header("Referrer-Policy","no-referrer"); self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body))); self.end_headers()
+            elif not lan and parsed.path == "/routes" and (dist / "roads.db").exists():
+                from .roads import planner
+
+                body = planner(dist, params).encode()
+                ctype = "text/html; charset=utf-8"
+            elif parsed.path == "/packs":
+                body = render_packs(dist).encode()
+                ctype = "text/html; charset=utf-8"
+            elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
+                body = (dist / "map.svg").read_bytes()
+                ctype = "image/svg+xml"
+            else:
+                prefs = dist / "settings.json"
+                cfg = json.loads(prefs.read_text()) if prefs.exists() else {}
+                kids = "kids" in params
+                page = render(
+                    dist,
+                    params.get("q", [""])[0],
+                    private=not lan and not kids and cfg.get("vault", True),
+                    kids=kids,
+                )
+                if kids:
+                    page = page.replace(
+                        "<form>", '<form><input type="hidden" name="kids" value="1">'
+                    )
+                if cfg.get("lang") == "en":
+                    page = (
+                        page.replace('<html lang="it">', '<html lang="en">')
+                        .replace("la biblioteca di casa", "your home library")
+                        .replace(
+                            "Una domanda, Wi-Fi spento…", "Ask a question offline…"
+                        )
+                    )
+                for game, label in [("order", "In ordine"), ("pairs", "Coppie")]:
+                    if game in cfg.get("games", []):
+                        page = page.replace(
+                            "</main>",
+                            f'<p><a href="/games/{game}">HiddenBytes · {label}</a></p></main>',
+                        )
+                if not lan:
+                    page = page.replace(
+                        "</main>", '<a href="/setup">Configura / Setup</a></main>'
+                    )
+                    if (dist / "roads.db").exists():
+                        page = page.replace(
+                            "</main>",
+                            '<p><a href="/routes">Percorsi / Routes · © OpenStreetMap contributors</a></p></main>',
+                        )
+                else:
+                    page = (
+                        page.replace(
+                            "<form>",
+                            f'<form><input type="hidden" name="code" value="{pairing_code}">',
+                        )
+                        .replace("href='/packs'", f'href="/packs?code={pairing_code}"')
+                        .replace(
+                            'href="/map.svg"', f'href="/map.svg?code={pairing_code}"'
+                        )
+                    )
+                    for link in ("/games/order", "/games/pairs", "?kids=1", "?"):
+                        page = page.replace(
+                            f'href="{link}"',
+                            f'href="{link}'
+                            + ("&" if "=" in link else "" if link == "?" else "?")
+                            + f'code={pairing_code}"',
+                        )
+                body = page.encode()
+                ctype = "text/html; charset=utf-8"
+            self.send_response(200)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
             self.wfile.write(body)
-        def log_message(self, *args): pass
+
+        def log_message(self, *args):
+            pass
+
     return HTTPServer((host, port), Handler)
 
-def serve(dist: Path, port: int = 8765, lan: bool = False,
-          pairing_code: str | None = None) -> None:
+
+def serve(
+    dist: Path, port: int = 8765, lan: bool = False, pairing_code: str | None = None
+) -> None:
     make_server(dist, port, lan, pairing_code).serve_forever()

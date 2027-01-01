@@ -2,13 +2,9 @@
 
 ## Modo più semplice: eseguibile singolo
 
-Scarica `lanterna` (Linux/macOS) o `lanterna.exe` (Windows) dalla pagina
-Releases, mettilo in una cartella e avvialo con doppio clic. Si apre il
-browser su Lanterna. Nessuna installazione, nessun account.
+Usa una build verificata per il tuo sistema in una cartella scrivibile. Istruzioni di compilazione in [bundle.md](bundle.md). Non è stata pubblicata una release stabile.
 
-Primo avvio: costruisci il pack Core una volta sola (serve internet):
-`python tools/build_core.py` dal repo, oppure scarica il pack Core dalla
-release e mettilo nella cartella `dist/` accanto all'eseguibile.
+Apri Lanterna con doppio clic. Seleziona Leggera, continua senza mappa, lascia disattivato l'ampliamento via internet e premi Prepara. Cerca “pane senza forno”. I contenuti di base sono locali. Per aggiungere dati riapri Configura, scegli i pacchetti desiderati e la mappa. I dati scaricati restano in dist. L'archivio personale locale è escluso dalla rete.
 
 ## Telefono e tablet sul Wi-Fi di casa
 
@@ -20,16 +16,17 @@ Senza `--lan`, Lanterna è raggiungibile solo da questo computer.
 ## Da sorgente (sviluppatori)
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install libzim
-.venv/bin/python tools/build_core.py
-.venv/bin/python lanterna.py --lan
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python lanterna.py
 ```
 
 ## Build eseguibili
 
 Linux/macOS: `packaging/build.sh` · Windows: `packaging/build.ps1`.
-Build automatiche per i tre sistemi: copia `docs/ci/build-release.yml`
-in `.github/workflows/` (passo di Daniele/Codex, permesso workflows).
+Il workflow si trova in .github/workflows/build-release.yml.
+
+## USB ed exFAT
+Usa un supporto già exFAT con spazio per i dati, gli eseguibili e le copie di aggiornamento. Controlla il formato nelle proprietà del disco. La formattazione elimina i file, Lanterna non la esegue. Prepara una cartella vuota. In release puoi mettere lanterna.exe, lanterna-linux e lanterna-macos prima dell'esportazione. Esegui python tools/export_usb.py DESTINAZIONE e python tools/verify_usb.py DESTINAZIONE/Lanterna. Espelli dopo la verifica. Su sistemi che non consentono l'esecuzione da exFAT copia la cartella su disco e verifica nuovamente. I launcher avviano la modalità LAN, da usare solo sulla rete domestica fidata (HTTP). Per il solo computer avvia il binario direttamente.
 
 ## Avvisi onesti
 

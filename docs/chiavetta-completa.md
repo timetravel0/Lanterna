@@ -1,4 +1,6 @@
 # Chiavetta Lanterna completa — cosa manca e scelta granulare
+> Stato storico v0.9.0. Per il collaudo attuale consultare [avanzamento](avanzamento.md).
+
 **Data:** 1 gennaio 2027
 
 ## Scelta granulare (v0.9.0)
