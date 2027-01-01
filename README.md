@@ -1,0 +1,56 @@
+# Lanterna
+
+**La biblioteca di casa, anche senza internet.**
+**Your home library, even without internet.**
+
+Lanterna è una libreria offline **gratis e open source (GPL-3.0-or-later)**,
+bilingue italiano/inglese, pensata per casa e famiglia: una sola ricerca
+per guide pratiche, salute di base, cucina, scuola, dizionario, mappa
+della tua zona e giochi di famiglia — senza account, senza abbonamento,
+senza vendere nulla.
+
+Lanterna is a **free and open-source (GPL-3.0-or-later)** offline library,
+bilingual Italian/English, built for home and family: one search for
+practical guides, basic health, cooking, school, dictionary, your local
+map and family games — no account, no subscription, nothing for sale.
+
+## Stato / Status
+
+- **Mockup interattivo v0.2.0** in `mockup/index.html`
+- **Spike v0.1.0** provato: pack curato SQLite FTS5 + pack ZIM via libzim,
+  ricerca unica, gate 12/12 domande IT/EN, test 3/3
+- Requisiti, audit fonti e report spike in `docs/`
+- Nome di lavoro: verifica marchio/dominio prima del lancio pubblico
+- Prossimo: MVP Core con selezione reale piccola + mappa una regione
+
+## Architettura / Architecture
+
+| Modulo | Responsabilità |
+|---|---|
+| `src/offline_library/content.py` | documenti con fonte/licenza/data |
+| `src/offline_library/pack_builder.py` | build pack SQLite + ZIM + manifesto |
+| `src/offline_library/search.py` | ricerca unica Core + ZIM (libzim) |
+| `src/offline_library/server.py` | reader locale, badge, splash HiddenBytes |
+| `tools/` | build pack campione, gate domande |
+| `tests/` | test automatici |
+
+Core leggero (≤4 GB) con selezione curata e pipeline aperta; contenuti
+grandi (Wikipedia completa, DIY completo) come pack opzionali gratuiti.
+Zero contenuti con licenza NonCommercial nei pack ufficiali; ogni pack
+dichiara fonte, licenza, data e checksum.
+
+## Prova lo spike / Try the spike
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install libzim
+.venv/bin/python tools/build_sample.py
+.venv/bin/python tools/run_gate.py
+```
+
+## Licenza / License
+
+Codice GPL-3.0-or-later. Guide originali CC BY-SA 4.0. Contenuti di terzi
+con le licenze dichiarate nel manifesto di ogni pack (CC BY-SA per
+Wikimedia/Stack Exchange, ODbL per OpenStreetMap).
+
+Un progetto [HiddenBytes](https://worlds.hiddenbytes.dev).
