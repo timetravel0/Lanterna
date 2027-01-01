@@ -16,6 +16,8 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.7.0**: dizionario IT completo (784.864 voci), salute IT/EN,
+  DIY curato 88 Q&A casa; totale **1.871 MB, 1.839.802 articoli**
 - **v0.6.0**: Core verso 1 GB — pack Kiwix reali scaricati e verificati
   (Wikipedia IT top 119 MB/171.740 voci, Simple English 530 MB/395.241,
   Cooking SE 238 MB/59.758; totale 889 MB) nella ricerca unica

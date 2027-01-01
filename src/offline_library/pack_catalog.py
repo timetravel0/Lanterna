@@ -25,10 +25,30 @@ CATALOG = {
         "title": "Cooking Stack Exchange — domande e risposte",
         "category": "stack_exchange", "prefix": "cooking.stackexchange.com_en_all",
         "license": "CC BY-SA (version by post date)", "approx_mb": 227},
+    "wiktionary-it": {
+        "title": "Wikizionario IT — dizionario completo senza immagini",
+        "category": "wiktionary", "prefix": "wiktionary_it_all_nopic",
+        "license": "CC BY-SA 4.0", "approx_mb": 480},
+    "wiktionary-simple": {
+        "title": "Simple English Wiktionary — dizionario semplice",
+        "category": "wiktionary", "prefix": "wiktionary_en-simple_all_nopic",
+        "license": "CC BY-SA 4.0", "approx_mb": 30},
+    "medicine-it": {
+        "title": "Wikipedia IT Medicina — salute con immagini",
+        "category": "wikipedia", "prefix": "wikipedia_it_medicine_maxi",
+        "license": "CC BY-SA 4.0", "approx_mb": 261},
+    "medicine-en-mini": {
+        "title": "Wikipedia EN Medicine — introduzioni salute",
+        "category": "wikipedia", "prefix": "wikipedia_en_medicine_mini",
+        "license": "CC BY-SA 4.0", "approx_mb": 166},
+    "diy-se-full": {
+        "title": "DIY Stack Exchange completo (pack opzionale Casa)",
+        "category": "stack_exchange", "prefix": "diy.stackexchange.com_en_all",
+        "license": "CC BY-SA (version by post date)", "approx_mb": 1900},
     "gardening-se": {
         "title": "Gardening Stack Exchange — giardino",
         "category": "stack_exchange", "prefix": "gardening.stackexchange.com_en_all",
-        "license": "CC BY-SA (version by post date)", "approx_mb": 933},
+        "license": "CC BY-SA (version by post date)", "approx_mb": 890},
     "wikipedia-it-mini": {
         "title": "Wikipedia IT — tutte le introduzioni (pack opzionale)",
         "category": "wikipedia", "prefix": "wikipedia_it_all_mini",

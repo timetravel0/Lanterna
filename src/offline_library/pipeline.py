@@ -70,20 +70,18 @@ def _strip_html(text: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text or "")
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
-def fetch_cooking_se(limit: int = 30) -> list[Document]:
-    """Top voted Cooking Stack Exchange Q&A with accepted answers.
-
-    Attribution per Stack Exchange terms: site, question link, author
-    name and profile link are stored in the source field.
-    """
-    params = {"order": "desc", "sort": "votes", "site": "cooking",
+def fetch_se(site: str, area: str, limit: int = 30, tagged: str | None = None) -> list[Document]:
+    """Top voted Stack Exchange Q&A with accepted answers, attribution kept."""
+    params = {"order": "desc", "sort": "votes", "site": site,
               "pagesize": str(limit), "filter": "withbody"}
+    if tagged:
+        params["tagged"] = tagged
     data = _get_json("https://api.stackexchange.com/2.3/questions?" + urllib.parse.urlencode(params))
     questions = [q for q in data.get("items", []) if q.get("accepted_answer_id")]
     if not questions:
         return []
     ids = ";".join(str(q["accepted_answer_id"]) for q in questions)
-    aparams = {"order": "desc", "sort": "votes", "site": "cooking", "filter": "withbody"}
+    aparams = {"order": "desc", "sort": "votes", "site": site, "filter": "withbody"}
     adata = _get_json(f"https://api.stackexchange.com/2.3/answers/{ids}?" + urllib.parse.urlencode(aparams))
     answers = {a["answer_id"]: a for a in adata.get("items", [])}
     docs = []
@@ -94,12 +92,27 @@ def fetch_cooking_se(limit: int = 30) -> list[Document]:
         body = _strip_html(q.get("body", ""))[:900] + "\n\nRisposta accettata / Accepted answer: " + _strip_html(a.get("body", ""))[:2600]
         owner = a.get("owner", {})
         docs.append(Document(
-            id=f"cooking-se-{q['question_id']}",
-            title=html.unescape(q["title"]), lang="en", area="Cucina/Cooking",
+            id=f"{site}-se-{q['question_id']}",
+            title=html.unescape(q["title"]), lang="en", area=area,
             kind="guide", body=body,
-            source=(f"Cooking Stack Exchange: {q['link']} · answer by "
+            source=(f"{site} Stack Exchange: {q['link']} · answer by "
                     f"{owner.get('display_name','unknown')} ({owner.get('link','')})"),
             license="CC BY-SA (version by post date)"))
+    return docs
+
+def fetch_cooking_se(limit: int = 30) -> list[Document]:
+    return fetch_se("cooking", "Cucina/Cooking", limit)
+
+DIY_TAGS = ["plumbing", "electrical", "heating", "insulation", "painting",
+            "doors", "windows", "flooring", "roof", "water-heater"]
+
+def fetch_diy_curated(per_tag: int = 15) -> list[Document]:
+    """Curated DIY subset: top accepted Q&A per home topic, not the 1.9 GB pack."""
+    docs, seen = [], set()
+    for tag in DIY_TAGS:
+        for d in fetch_se("diy", "Casa/DIY", per_tag, tagged=tag):
+            if d.id not in seen:
+                seen.add(d.id); docs.append(d)
     return docs
 
 def fetch_real_selection(cache: Path | None = None) -> list[Document]:
@@ -107,7 +120,7 @@ def fetch_real_selection(cache: Path | None = None) -> list[Document]:
     docs, errors = [], []
     for fetch in (lambda: fetch_wikipedia("it", IT_TITLES),
                   lambda: fetch_wikipedia("en", EN_TITLES),
-                  lambda: fetch_cooking_se(30)):
+                  lambda: fetch_cooking_se(30), fetch_diy_curated):
         try:
             docs += fetch()
         except Exception as e:  # keep building with what arrived
