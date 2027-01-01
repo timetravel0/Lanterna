@@ -20,6 +20,15 @@ def execute(d, action, key, report):
         return result
     if key not in packs or key not in CATALOG:
         raise ValueError("Pack")
+    if action in ("enable", "disable"):
+        from .pack_manager import set_enabled
+
+        return set_enabled(d, key, action == "enable")["enabled"]
+    if action == "remove":
+        from .pack_manager import remove_pack
+
+        remove_pack(d, key)
+        return key
     if action == "rollback":
         return rollback(d, key)["file"]
     if action == "update":
@@ -45,8 +54,13 @@ def page(d):
             if p.get("previous")
             else ""
         )
+        action, label = (
+            ("disable", "Disattiva / Disable")
+            if p.get("enabled")
+            else ("enable", "Attiva / Enable")
+        )
         rows.append(
-            f"""<article>{title}<small>{name} · {lic}</small><button onclick="run('update','{key}')">Aggiorna o ripara / Update or repair</button>{back}</article>"""
+            f"""<article>{title}<small>{name} · {lic}</small><button onclick="run('update','{key}')">Aggiorna o ripara / Update or repair</button> {back}<button onclick="run('{action}','{key}')">{label}</button><button onclick="if(confirm('Rimuovere questa edizione locale? / Remove this local edition?'))run('remove','{key}')">Rimuovi / Remove</button></article>"""
         )
     return (
         Path(__file__)

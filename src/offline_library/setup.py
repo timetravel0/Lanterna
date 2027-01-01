@@ -11,6 +11,7 @@ from .pipeline import fetch_real_selection
 from .map_pack import build_map_pack
 from .vault import index_vault
 from . import __version__
+from .catalog import REGIONS
 
 
 def ready(d):
@@ -52,7 +53,7 @@ class Setup:
     def page(self):
         data = Path(__file__).with_name("wizard.html").read_text(encoding="utf8")
         return (
-            data.replace("CATALOG_DATA", json.dumps([CATALOG, PRESETS]))
+            data.replace("CATALOG_DATA", json.dumps([CATALOG, PRESETS, REGIONS]))
             .replace("VERSION", __version__)
             .replace("FREE_MB", str(shutil.disk_usage(self.d).free // 1000000))
         )
@@ -86,6 +87,10 @@ class Setup:
         keys = list(dict.fromkeys(c["packs"]))
         if any(k not in CATALOG for k in keys) or c["lang"] not in ("it", "en"):
             raise ValueError("Scelta non valida")
+        if c.get("roads") is True:
+            c["roads"] = "alpine"
+        if c.get("roads") and c["roads"] not in REGIONS:
+            raise ValueError("Region")
         if c.get("bbox"):
             s, w, n, e = map(float, c["bbox"])
             if not (
@@ -125,11 +130,12 @@ class Setup:
             if c.get("online"):
                 attempt("Wikipedia / Stack Exchange", lambda: install_core(d, True))
             if c.get("roads"):
-                from .roads import region, COAST
+                from .roads import region
 
+                selected = REGIONS[c["roads"]]
                 attempt(
                     "OSM · SHA-256",
-                    lambda: region(d, *(COAST if c["roads"] == "coast" else ())),
+                    lambda: region(d, selected["url"], selected["sha256"]),
                 )
             if c.get("bbox"):
                 attempt("OSM", lambda: build_map_pack(d, "Area", c["bbox"]))

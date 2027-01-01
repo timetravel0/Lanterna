@@ -36,3 +36,8 @@ dichiarato, non un paywall: Lanterna resta gratis e open source.
 
 ## RC2
 Dal lettore locale apri Pacchetti per controllare, aggiornare o ripristinare le edizioni Kiwix. Per la prima installazione scegli Configura. Nel secondo passaggio seleziona una regione con percorsi, attendi la verifica e apri Percorsi dalla home. Sul telefono servito via HTTP scegli A e B toccando la mappa. Il pulsante GPS richiede un contesto sicuro. La mappa è indicativa, senza guida vocale o navigazione svolta per svolta.
+
+## RC3 · catalogo e lettura
+I titoli collegati nei risultati aprono le voci ZIM in visualizzazione semplificata. Per ritrovare i dati aggiornando la versione, posizionare il nuovo eseguibile accanto alla cartella dist esistente oppure indicarla con --data. Il pacchetto distribuito contiene solo strumenti e sorgenti.
+
+Per aggiornare il catalogo senza ricompilazione, copiare source/src/offline_library/catalog.json accanto al binario con il nome lanterna-catalog.json, modificare la copia e riavviare. Da sorgente usare la radice del repository. Usare esclusivamente metadati fidati. Lo schema 1 richiede packs, presets e regions. Conservare le chiavi casa, leggera e alpine. Ogni preset fa riferimento a pack esistenti. Ogni regione richiede URL HTTPS Geofabrik e SHA-256 verificato. In caso di dati non validi il programma emette un avviso e carica il catalogo incluso. Il controllo di formato non certifica provenienza o licenza.

@@ -68,3 +68,8 @@ Ricerca lessicale, espansione IT/EN e punteggio condiviso tra Core, archivi, luo
 
 ## M12 · distribuzione RC3
 Server concorrente. tools/smoke.py copia solo il binario in una cartella vuota con spazi nel nome, prepara il Core dal servizio locale, controlla cinque richieste simultanee, pagina pacchetti e lettura ZIM e ripete dopo il riavvio. Passato su Linux. CI configurata per eseguire lo stesso test e produrre ZIP, sorgenti e SHA-256. Codifica UTF-8 esplicita nei manifesti e nella cache. Nessuna build Windows/macOS certificata finché non risultano esecuzioni verificabili.
+
+## M13 · catalogo e verifica finale RC3
+Catalogo JSON validato per 12 pack, quattro preset e due regioni. Sul binario Linux verificato un catalogo alternativo a 390 px e la ricerca dalla cartella vuota. Con dati reali il primo risultato bread apre la voce e il link General Australian. Pacchetti attivabili, disattivabili e rimovibili localmente, oltre a verifica, aggiornamento e rollback. 25 test automatici superati. Le edizioni precedenti possono rimanere sul disco dopo la rimozione.
+
+Dopo la taratura, tools/check_paraphrases.py ha misurato 6/10 nei primi tre su dieci nuove domande. Mancati irrigazione in assenza, scarico lento, blackout e fotosintesi in inglese. Campione piccolo, non una stima della precisione generale. Non sono state apportate modifiche ai pesi dopo la prova. La verifica su 1000 domande e il collaudo hardware restano aperti.

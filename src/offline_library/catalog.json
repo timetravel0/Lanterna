@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "packs": {
+    "wikipedia-it-top": {
+      "title": "Wikipedia IT — voci principali (mini)",
+      "category": "wikipedia",
+      "prefix": "wikipedia_it_top_mini",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 120,
+      "area": "Enciclopedia",
+      "lang": "it"
+    },
+    "simple-english-mini": {
+      "title": "Simple English Wikipedia — introduzioni",
+      "category": "wikipedia",
+      "prefix": "wikipedia_en-simple_all_mini",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 531,
+      "area": "Enciclopedia",
+      "lang": "en"
+    },
+    "cooking-se": {
+      "title": "Cooking Stack Exchange — domande e risposte",
+      "category": "stack_exchange",
+      "prefix": "cooking.stackexchange.com_en_all",
+      "license": "CC BY-SA (version by post date)",
+      "approx_mb": 239,
+      "area": "Cucina",
+      "lang": "en"
+    },
+    "wiktionary-it": {
+      "title": "Wikizionario IT — dizionario completo senza immagini",
+      "category": "wiktionary",
+      "prefix": "wiktionary_it_all_nopic",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 504,
+      "area": "Dizionario",
+      "lang": "it"
+    },
+    "wiktionary-simple": {
+      "title": "Simple English Wiktionary — dizionario semplice",
+      "category": "wiktionary",
+      "prefix": "wiktionary_en-simple_all_nopic",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 32,
+      "area": "Dizionario",
+      "lang": "en"
+    },
+    "medicine-it": {
+      "title": "Wikipedia IT Medicina — salute con immagini",
+      "category": "wikipedia",
+      "prefix": "wikipedia_it_medicine_maxi",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 274,
+      "area": "Salute",
+      "lang": "it"
+    },
+    "medicine-en-mini": {
+      "title": "Wikipedia EN Medicine — introduzioni salute",
+      "category": "wikipedia",
+      "prefix": "wikipedia_en_medicine_mini",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 175,
+      "area": "Salute",
+      "lang": "en"
+    },
+    "diy-se-full": {
+      "title": "DIY Stack Exchange completo (pack opzionale Casa)",
+      "category": "stack_exchange",
+      "prefix": "diy.stackexchange.com_en_all",
+      "license": "CC BY-SA (version by post date)",
+      "approx_mb": 2087,
+      "area": "Casa/DIY",
+      "lang": "en"
+    },
+    "gardening-se": {
+      "title": "Gardening Stack Exchange — giardino",
+      "category": "stack_exchange",
+      "prefix": "gardening.stackexchange.com_en_all",
+      "license": "CC BY-SA (version by post date)",
+      "approx_mb": 934,
+      "area": "Giardino",
+      "lang": "en"
+    },
+    "wikivoyage-it": {
+      "title": "Wikivoyage IT — guide di viaggio con immagini",
+      "category": "wikivoyage",
+      "prefix": "wikivoyage_it_all_maxi",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 581,
+      "area": "Viaggi",
+      "lang": "it"
+    },
+    "wikivoyage-it-nopic": {
+      "title": "Wikivoyage IT — guide di viaggio senza immagini",
+      "category": "wikivoyage",
+      "prefix": "wikivoyage_it_all_nopic",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 121,
+      "area": "Viaggi",
+      "lang": "it"
+    },
+    "wikipedia-it-mini": {
+      "title": "Wikipedia IT — tutte le introduzioni (pack opzionale)",
+      "category": "wikipedia",
+      "prefix": "wikipedia_it_all_mini",
+      "license": "CC BY-SA 4.0",
+      "approx_mb": 3300,
+      "area": "Enciclopedia",
+      "lang": "it"
+    }
+  },
+  "presets": {
+    "leggera": {
+      "title": "Leggera — solo Core curato e mappa",
+      "packs": [],
+      "labels": [
+        "Leggera",
+        "Light"
+      ]
+    },
+    "casa": {
+      "title": "Casa — enciclopedia IT, cucina, salute IT",
+      "packs": [
+        "wikipedia-it-top",
+        "cooking-se",
+        "medicine-it"
+      ],
+      "labels": [
+        "Casa",
+        "Home"
+      ]
+    },
+    "famiglia": {
+      "title": "Famiglia — bilingue completa consigliata",
+      "packs": [
+        "wikipedia-it-top",
+        "simple-english-mini",
+        "cooking-se",
+        "wiktionary-it",
+        "medicine-it",
+        "medicine-en-mini",
+        "wiktionary-simple"
+      ],
+      "labels": [
+        "Famiglia",
+        "Family"
+      ]
+    },
+    "completa": {
+      "title": "Completa — famiglia + giardino, viaggi, DIY intero",
+      "packs": [
+        "wikipedia-it-top",
+        "simple-english-mini",
+        "cooking-se",
+        "wiktionary-it",
+        "medicine-it",
+        "medicine-en-mini",
+        "wiktionary-simple",
+        "gardening-se",
+        "wikivoyage-it-nopic",
+        "diy-se-full"
+      ],
+      "labels": [
+        "Completa",
+        "Full"
+      ]
+    }
+  },
+  "regions": {
+    "alpine": {
+      "labels": [
+        "Regione alpina",
+        "Alpine region"
+      ],
+      "url": "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf",
+      "sha256": "2cb8a925225c7cd2d3d2f54feda462f453159943ebfda5b0001b20509826e05d"
+    },
+    "coast": {
+      "labels": [
+        "Regione costiera",
+        "Coastal region"
+      ],
+      "url": "https://download.geofabrik.de/europe/monaco-latest.osm.pbf",
+      "sha256": "c2b6fde8432e6bfbee34e2012a47ef0f4bfd7ca2b239f5e17ed88ebb41dba9ce"
+    }
+  }
+}

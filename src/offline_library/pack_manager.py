@@ -69,9 +69,16 @@ def remove_pack(dist: Path, name: str) -> None:
     reg = _registry(dist)
     entry = reg["packs"].pop(name)
     f = dist / "packs" / entry["file"]
-    if f.exists():
-        f.unlink()
+    if f.parent.resolve() != (dist / "packs").resolve() or f.name != entry["file"]:
+        raise ValueError("Invalid path")
     _save(dist, reg)
+    if not any(v["file"] == f.name for v in reg["packs"].values()):
+        try:
+            f.unlink(missing_ok=True)
+        except OSError:
+            reg["packs"][name] = entry
+            _save(dist, reg)
+            raise
 
 
 def list_packs(dist: Path) -> dict:

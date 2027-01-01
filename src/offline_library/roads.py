@@ -5,12 +5,10 @@ from pathlib import Path
 from .pack_manager import sha256
 from .map_pack import build_map_pack
 
-SOURCE = "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf"
-DIGEST = "2cb8a925225c7cd2d3d2f54feda462f453159943ebfda5b0001b20509826e05d"
-COAST = (
-    "https://download.geofabrik.de/europe/monaco-latest.osm.pbf",
-    "c2b6fde8432e6bfbee34e2012a47ef0f4bfd7ca2b239f5e17ed88ebb41dba9ce",
-)
+from .catalog import REGIONS
+
+SOURCE = REGIONS["alpine"]["url"]
+DIGEST = REGIONS["alpine"]["sha256"]
 CAR = set(
     "motorway trunk primary secondary tertiary unclassified residential living_street service".split()
 )

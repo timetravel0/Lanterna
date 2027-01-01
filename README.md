@@ -14,7 +14,7 @@ bilingual Italian/English, built for home and family: one search for
 practical guides, basic health, cooking, school, dictionary, your local
 map and family games — no account, no subscription, nothing for sale.
 
-## 1.0.0-rc2 · collaudo aperto
+## 1.0.0-rc3 · collaudo aperto
 
 [Primo avvio e USB](docs/installazione.md) · [Misure e residuali](docs/avanzamento.md) · [Build](docs/bundle.md)
 

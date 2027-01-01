@@ -21,6 +21,10 @@ PyInstaller.__main__.run(
         str(Path("src/offline_library/*.html").resolve())
         + os.pathsep
         + "offline_library",
+        "--add-data",
+        str(Path("src/offline_library/catalog.json").resolve())
+        + os.pathsep
+        + "offline_library",
         "--distpath",
         "release",
         "--workpath",
