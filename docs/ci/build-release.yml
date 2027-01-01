@@ -1,16 +1,14 @@
-# Copia questo file in .github/workflows/build-release.yml per build
-# automatiche Windows/macOS/Linux a ogni tag v*. (Il connettore Muse
-# non ha permesso workflows: lo aggiunge Daniele o Codex.)
 name: Build Lanterna
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -19,9 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyinstaller libzim
-      - run: pyinstaller --onefile --name lanterna --paths src --hidden-import libzim --hidden-import uuid lanterna.py
+      - run: pip install pyinstaller pytest -r requirements.txt
+      - run: python -m pytest -q
+      - run: python tools/bundle.py
+      - run: python tools/smoke.py
       - uses: actions/upload-artifact@v4
         with:
           name: lanterna-${{ matrix.os }}
-          path: dist/lanterna*
+          path: |
+            release/lanterna
+            release/lanterna.exe

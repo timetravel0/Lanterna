@@ -6,3 +6,4 @@ dist/
 *.zim
 vault/
 release/
+.venv-build/
