@@ -57,4 +57,13 @@ def search_all(dist: Path, query: str, limit: int = 10) -> list[dict]:
     core = search_sqlite(db, query, limit)
     seen = {r["id"] for r in core}
     zim = [r for r in search_zim(dist / "sample.zim", query, limit) if r["id"] not in seen] if (dist / "sample.zim").exists() else []
-    return (core + zim)[:limit]
+    try:
+        from .map_pack import search_places
+        from .vault import search_vault
+        extra = search_vault(dist, query, 3) + [
+            {"id": f"place-{r['name']}", "title": r["name"], "body": r["kind"],
+             "area": "Mappa", "origin": "mappa", "source": r["source"], "license": "ODbL"}
+            for r in search_places(dist, query, 3)]
+    except Exception:
+        extra = []
+    return (core + zim + extra)[:limit]

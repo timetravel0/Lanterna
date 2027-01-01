@@ -16,6 +16,9 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.4.0**: mappa regionale OSM (campione Bologna centro, 342 luoghi
+  utili, attribuzione ODbL), vault personale locale, pack manager con
+  checksum e rimozione reversibile; gate 50/50, test 6/6
 - **MVP Core v0.3.0**: 132 documenti — 36 guide originali IT/EN, 44 voci
   Wikipedia IT, 28 Simple English, 24 Q&A Cooking Stack Exchange con
   attribuzioni; pack Core 316 KB, gate **50/50 domande** nei primi 3
@@ -34,7 +37,10 @@ map and family games — no account, no subscription, nothing for sale.
 | `src/offline_library/pack_builder.py` | build pack SQLite + ZIM + manifesto |
 | `src/offline_library/search.py` | ricerca unica Core + ZIM (libzim) |
 | `src/offline_library/server.py` | reader locale, badge, splash HiddenBytes |
-| `tools/` | build pack campione, gate domande |
+| `src/offline_library/map_pack.py` | mappa regionale OSM + luoghi offline |
+| `src/offline_library/vault.py` | documenti di casa, solo locali |
+| `src/offline_library/pack_manager.py` | pack gratuiti verificati e reversibili |
+| `tools/` | build Core/mappa, vault, pack manager, gate domande |
 | `tests/` | test automatici |
 
 Core leggero (≤4 GB) con selezione curata e pipeline aperta; contenuti
