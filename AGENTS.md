@@ -11,3 +11,8 @@
 - Privacy: nessun nome autore/famiglia/luoghi reali sulle superfici pubbliche.
 - Gate prima di dichiarare fatto: domande reali a Wi-Fi spento,
   installazione pulita, badge versione, residuali dichiarati.
+- **Repo solo strumenti, mai dati scaricati** (Daniele, 1 gen 2027):
+  niente pack ZIM, database Core/mappa, cache API o vault nel repo o
+  nelle release; `dist/`, `*.db`, `*.zim`, `vault/`, `release/` fuori.
+  Tutto si scarica/costruisce con `tools/setup_all.py` dalle fonti
+  ufficiali con checksum. Le guide originali nel codice sono sorgente.

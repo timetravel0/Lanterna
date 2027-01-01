@@ -13,7 +13,7 @@ def test_health_and_local_ui(tmp_path):
     health = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/health.json").read())
     assert health["name"] == "lanterna" and health["status"] == "ok"
     page = urllib.request.urlopen(f"http://127.0.0.1:{port}/").read().decode()
-    assert "LANTERNA v0.8.0" in page and "worlds.hiddenbytes.dev" in page
+    assert "LANTERNA v0.8.1" in page and "worlds.hiddenbytes.dev" in page
     srv.shutdown()
 
 def test_lan_requires_pairing_code(tmp_path):

@@ -16,6 +16,8 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.8.1**: repo e release solo strumenti, mai dati scaricati;
+  `tools/setup_all.py` scarica/costruisce tutto dalle fonti ufficiali
 - **v0.8.0**: copia USB guidata verificata (1,87 GB, vault escluso di
   default) + bundle release scaricabile con checksum e note
 - **v0.7.0**: dizionario IT completo (784.864 voci), salute IT/EN,
@@ -63,6 +65,10 @@ dichiara fonte, licenza, data e checksum.
 
 Vedi `docs/installazione.md`: eseguibile singolo, doppio clic, nessun
 account. Telefono/tablet: `lanterna --lan` e codice di abbinamento.
+
+**Repo solo strumenti, mai dati scaricati**: pack, Core e mappa si
+ottengono con un comando dalle fonti ufficiali:
+`python tools/setup_all.py` (oppure `--light` per il solo Core).
 
 ## Prova l'MVP / Try the MVP
 
