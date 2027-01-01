@@ -13,14 +13,20 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
 from .setup import Setup
+from .reading import diagram, CONTROLS
 from .search import search_all
 from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
-def render(dist: Path, query: str = "", private=True) -> str:
+def render(dist: Path, query: str = "", private=True, kids=False) -> str:
     results = search_all(dist, query, private=private) if query else []
+    if kids:
+        from .guides import GUIDES
+        from .content import DOCUMENTS
+        results=[vars(doc) for doc in DOCUMENTS+GUIDES if doc.area in ('Scuola','School') and
+                 query.casefold() in (doc.title+' '+doc.body).casefold()]
     items = "".join(
         f"<article><h2>{html.escape(r['title'])}</h2>"
-        f"<p>{html.escape(r.get('body',''))}</p>"
+        f"<p>{html.escape(r.get('body',''))}</p>{diagram(r.get('id'))}"
         f"<small>{html.escape(r.get('area',''))} · {html.escape(r.get('source',''))} · "
         f"{html.escape(r.get('license',''))} · {html.escape(r.get('origin',''))}</small></article>"
         for r in results) or ("<p>Nessun risultato / No results.</p>" if query else
@@ -36,7 +42,7 @@ article{{background:#16213a;border-radius:14px;padding:16px;margin:14px 0}}small
 footer{{text-align:center;padding:28px}}a{{color:#93c5fd}}</style></head><body><main>
 <p class="badge">LANTERNA v{__version__} · gratis · open source GPL-3.0</p>
 <h1>Lanterna · la biblioteca di casa</h1>
-<form><input name="q" value="{html.escape(query)}" placeholder="Una domanda, Wi-Fi spento…" autofocus></form>
+{CONTROLS}<form><input name="q" value="{html.escape(query)}" placeholder="Una domanda, Wi-Fi spento…" autofocus></form>
 {items}</main>
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
 </body></html>"""
@@ -134,7 +140,12 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
             else:
                 prefs=dist/'settings.json'
                 cfg=json.loads(prefs.read_text()) if prefs.exists() else {}
-                page=render(dist, params.get("q", [""])[0],private=not lan and cfg.get('vault',True))
+                kids='kids' in params
+                page=render(dist, params.get("q", [""])[0],private=not lan and not kids and cfg.get('vault',True),kids=kids)
+                if kids:
+                    page=page.replace('<form>','<form><input type="hidden" name="kids" value="1">')
+                if cfg.get('lang')=='en':
+                    page=page.replace('<html lang="it">','<html lang="en">').replace('la biblioteca di casa','your home library').replace('Una domanda, Wi-Fi spento…','Ask a question offline…')
                 for game,label in [('order','In ordine'),('pairs','Coppie')]:
                     if game in cfg.get('games',[]):
                         page=page.replace('</main>',f'<p><a href="/games/{game}">HiddenBytes · {label}</a></p></main>')

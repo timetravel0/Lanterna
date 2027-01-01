@@ -40,3 +40,9 @@ GUIDES = [
  _d("guida-riciclo","Raccolta differenziata senza errori","it","Casa","Svuota e sciacqua appena i contenitori, separa materiali misti quando puoi, carta pulita e asciutta, vetro senza tappi. Le regole cambiano per comune: salva nel vault Lanterna la pagina del tuo comune."),
  _d("guida-compost","Compost domestico senza odori","it","Giardino","Alterna strati umidi (scarti cucina) e secchi (foglie, cartone), mantieni umido come una spugna strizzata e gira ogni tanto. Niente carne, latticini o oli. Odore forte significa troppo umido: aggiungi materiale secco."),
 ]
+
+GUIDES += [
+ _d('guida-cassetto','Divisori per un cassetto','it','Casa','Misura larghezza, profondità e altezza interna. Prova due strisce di cartone poco più basse del bordo. Su una segna due tacche a un terzo e due terzi, sulle traverse una tacca centrale. Incastra le strisce con le aperture su lati opposti. Prima di riempire i sei scomparti verifica che il cassetto scorra.'),
+ _d('guida-fodera','Misurare una fodera per cuscino','it','Casa','Misura il cuscino disteso. Per una fodera a busta da 40 cm prepara una striscia larga 42 cm e lunga 104 cm. Ripiega due volte di un centimetro i lati corti e cuci gli orli. Con il diritto verso interno ripiega 30 cm da ogni lato sul centro. Controlla che i lembi si sovrappongano di 20 cm. Cuci i lati aperti a un centimetro dal bordo e rivolta.'),
+ _d('guida-semi','Quanti semi germogliano?','it','Scuola','Disponi dieci semi di crescione su carta umida, in due file da cinque. Controlla ogni giorno e annota quanti mostrano la prima radice. Se ne germogliano otto su dieci, la percentuale è 80%. Ripeti la prova con un secondo gruppo e confronta i risultati.'),
+]

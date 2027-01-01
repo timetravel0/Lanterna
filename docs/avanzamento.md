@@ -21,3 +21,10 @@ python tools/updates.py check confronta le edizioni installate e interroga le re
 
 12 test verdi inclusi file alterato respinto, cambio edizione, rollback e ritorno. Prossimo passo accessibilità e archivio.
 Prova live Simple English Wiktionary 2026-10, 31380738 byte, SHA-256 corrispondente al file .sha256 Kiwix.
+
+## M6
+Tre schede originali (divisori, fodera, semi) con schemi vettoriali disegnati in reading.py da misure delle guide. Testo e grafica HiddenBytes CC BY-SA 4.0. Profilo Scuola limitato a guide originali, non parental control. Stampa, testo grande, sintesi solo con voce locale disponibile.
+
+PDF testuali via pypdf. Foto via Tesseract installato separatamente, LANTERNA_OCR=ita se disponibile. PDF scansiti senza testo esclusi. Il wizard indicizza dist/vault, il CLI permette un'altra cartella. Indice locale in chiaro. Per copie cifrate dei file originali usare python tools/vault_cli.py backup CARTELLA ARCHIVIO e restore ARCHIVIO NUOVA_CARTELLA. Password di almeno 12 caratteri richiesta al terminale. Scrypt e AES-GCM, archivio in memoria per piccoli vault. 13 test, inclusi ripristino, password errata ed esclusione da ricerca condivisa.
+
+Audit 1 gennaio 2027. [Licenza generale Appropedia](https://www.appropedia.org/Appropedia:Licensing/Documentation_licenses) CC BY-SA 4.0 salvo eccezioni. [Composting](https://www.appropedia.org/Composting) esclusa, immagini e relative attribuzioni non convalidate. [Rainwater harvesting](https://www.appropedia.org/Rainwater_harvesting) esclusa, provenienza dei contributi e media da verificare prima della traduzione. Nessun contenuto importato. Prossimo passo collaudo USB.
