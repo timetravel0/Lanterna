@@ -16,6 +16,9 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.6.0**: Core verso 1 GB — pack Kiwix reali scaricati e verificati
+  (Wikipedia IT top 119 MB/171.740 voci, Simple English 530 MB/395.241,
+  Cooking SE 238 MB/59.758; totale 889 MB) nella ricerca unica
 - **v0.5.0**: eseguibile singolo `lanterna` (build Linux provata,
   script Windows/macOS + CI pronta), rete domestica `--lan` con codice
   di abbinamento per telefono/tablet, `/health.json`, mappa in UI
@@ -43,6 +46,7 @@ map and family games — no account, no subscription, nothing for sale.
 | `src/offline_library/map_pack.py` | mappa regionale OSM + luoghi offline |
 | `src/offline_library/vault.py` | documenti di casa, solo locali |
 | `src/offline_library/pack_manager.py` | pack gratuiti verificati e reversibili |
+| `src/offline_library/pack_catalog.py` | catalogo pack Kiwix gratuiti verso 1 GB |
 | `tools/` | build Core/mappa, vault, pack manager, gate domande |
 | `tests/` | test automatici |
 

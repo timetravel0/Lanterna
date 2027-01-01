@@ -56,7 +56,14 @@ def search_all(dist: Path, query: str, limit: int = 10) -> list[dict]:
     db = dist / "core.db" if (dist / "core.db").exists() else dist / "core-sample.db"
     core = search_sqlite(db, query, limit)
     seen = {r["id"] for r in core}
-    zim = [r for r in search_zim(dist / "sample.zim", query, limit) if r["id"] not in seen] if (dist / "sample.zim").exists() else []
+    zim = []
+    zim_files = [dist / "sample.zim"] + sorted((dist / "packs").glob("*.zim")) if (dist / "packs").exists() else [dist / "sample.zim"]
+    for zf in zim_files:
+        if zf.exists():
+            try:
+                zim += [r for r in search_zim(zf, query, limit) if r["id"] not in seen]
+            except Exception:
+                pass
     try:
         from .map_pack import search_places
         from .vault import search_vault

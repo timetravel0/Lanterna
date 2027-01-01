@@ -1,0 +1,76 @@
+"""Free pack catalogue module — the road to a ~1 GB Core.
+
+Purpose: discover, download and verify official Kiwix ZIM packs that
+fit the Lanterna Core budget, with license and attribution declared.
+Inputs: pack keys. Outputs: verified .zim files in dist/packs + registry.
+Residual: torrent/mirror distribution plugs in beside HTTPS later.
+"""
+import hashlib, re, urllib.request
+from pathlib import Path
+from . import pack_manager as pm
+
+UA = {"User-Agent": "Lanterna/0.6 (free open-source offline library; https://github.com/timetravel0/Lanterna)"}
+BASE = "https://lb.download.kiwix.org/zim"
+
+CATALOG = {
+    "wikipedia-it-top": {
+        "title": "Wikipedia IT — voci principali (mini)",
+        "category": "wikipedia", "prefix": "wikipedia_it_top_mini",
+        "license": "CC BY-SA 4.0", "approx_mb": 114},
+    "simple-english-mini": {
+        "title": "Simple English Wikipedia — introduzioni",
+        "category": "wikipedia", "prefix": "wikipedia_en-simple_all_mini",
+        "license": "CC BY-SA 4.0", "approx_mb": 506},
+    "cooking-se": {
+        "title": "Cooking Stack Exchange — domande e risposte",
+        "category": "stack_exchange", "prefix": "cooking.stackexchange.com_en_all",
+        "license": "CC BY-SA (version by post date)", "approx_mb": 227},
+    "gardening-se": {
+        "title": "Gardening Stack Exchange — giardino",
+        "category": "stack_exchange", "prefix": "gardening.stackexchange.com_en_all",
+        "license": "CC BY-SA (version by post date)", "approx_mb": 933},
+    "wikipedia-it-mini": {
+        "title": "Wikipedia IT — tutte le introduzioni (pack opzionale)",
+        "category": "wikipedia", "prefix": "wikipedia_it_all_mini",
+        "license": "CC BY-SA 4.0", "approx_mb": 3300},
+}
+
+def latest_file(category: str, prefix: str) -> str:
+    req = urllib.request.Request(f"{BASE}/{category}/", headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        listing = r.read().decode("utf-8", "ignore")
+    names = sorted(set(re.findall(rf"{re.escape(prefix)}_[0-9]{{4}}-[0-9]{{2}}\.zim", listing)))
+    if not names:
+        raise FileNotFoundError(f"Nessun file {prefix} nella lista Kiwix {category}")
+    return names[-1]
+
+def download_pack(dist: Path, key: str) -> dict:
+    info = CATALOG[key]
+    filename = latest_file(info["category"], info["prefix"])
+    url = f"{BASE}/{info['category']}/{filename}"
+    dest_dir = dist / "packs"; dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / filename
+    if not dest.exists():
+        req = urllib.request.Request(url, headers=UA)
+        tmp = dest.with_suffix(".zim.part")
+        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+        tmp.rename(dest)
+    manifest = {"license_code": info["license"],
+                "packs": [{"file": filename, "sha256": pm.sha256(dest)}]}
+    entry = pm.install_pack(dist, dest, manifest, key)
+    entry.update({"title": info["title"], "source_url": url, "filename": filename})
+    reg = pm._registry(dist); reg["packs"][key] = entry; pm._save(dist, reg)
+    return entry
+
+def core_total_bytes(dist: Path) -> int:
+    total = 0
+    for name in ("core.db", "places.db", "map.svg"):
+        f = dist / name
+        if f.exists():
+            total += f.stat().st_size
+    for entry in pm.list_packs(dist).values():
+        if entry.get("enabled"):
+            total += entry.get("bytes", 0)
+    return total
