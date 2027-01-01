@@ -48,3 +48,7 @@ nome, release, pagina pubblica, aggiornamenti.
 - **P2** Nome definitivo, release, pagina pubblica
 
 Prompt di esecuzione: `docs/opus-prompt-chiavetta-completa.md`.
+
+## Decisioni M0 · 1 gennaio 2027
+
+Vedi [matrice delle fonti](riferimenti-soluzioni.md). Priorità al primo avvio da browser con selezione e spazio visibile (Kolibri/Kiwix). Distinguere mappa e grafo stradale (PMTiles/Valhalla), verifica del file e autenticità dell'edizione (TUF). Mantenere copia precedente (OSTree). Le decisioni non attestano implementazione.
