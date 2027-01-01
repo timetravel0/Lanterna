@@ -14,12 +14,13 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
 from .setup import Setup
+from .reader import read, link
 from .reading import diagram, CONTROLS
 from .search import search_all
 from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
 
-def render(dist: Path, query: str = "", private=True, kids=False) -> str:
+def render(dist: Path, query: str = "", private=True, kids=False, code=None) -> str:
     results = search_all(dist, query, private=private) if query else []
     if kids:
         from .guides import GUIDES
@@ -31,8 +32,16 @@ def render(dist: Path, query: str = "", private=True, kids=False) -> str:
             if doc.area in ("Scuola", "School")
             and query.casefold() in (doc.title + " " + doc.body).casefold()
         ]
+
+    def heading(r):
+        title = html.escape(r["title"])
+        if "pack" in r:
+            url = html.escape(link(r["pack"], r["id"], code))
+            return f'<a href="{url}">{title}</a>'
+        return title
+
     items = "".join(
-        f"<article><h2>{html.escape(r['title'])}</h2>"
+        f"<article><h2>{heading(r)}</h2>"
         f"<p>{html.escape(r.get('body', ''))}</p>{diagram(r.get('id'))}"
         f"<small>{html.escape(r.get('area', ''))} · {html.escape(r.get('source', ''))} · "
         f"{html.escape(r.get('license', ''))} · {html.escape(r.get('origin', ''))}</small></article>"
@@ -167,6 +176,13 @@ def make_server(
                 self.end_headers()
                 self.wfile.write(body)
                 return
+            elif parsed.path == "/read":
+                try:
+                    body, ctype = read(dist, params, pairing_code if lan else None)
+                except (KeyError, ValueError, IndexError, OSError, RuntimeError):
+                    return self.send_error(
+                        404, "Contenuto non disponibile / Content unavailable"
+                    )
             elif not lan and parsed.path == "/progress":
                 body = json.dumps(setup.state).encode()
                 ctype = "application/json"
@@ -216,6 +232,7 @@ def make_server(
                     params.get("q", [""])[0],
                     private=not lan and not kids and cfg.get("vault", True),
                     kids=kids,
+                    code=pairing_code if lan else None,
                 )
                 if kids:
                     page = page.replace(
@@ -271,6 +288,12 @@ def make_server(
                 body = page.encode()
                 ctype = "text/html; charset=utf-8"
             self.send_response(200)
+            if parsed.path == "/read":
+                self.send_header(
+                    "Content-Security-Policy",
+                    "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+                )
+                self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Type", ctype)
