@@ -85,6 +85,9 @@ class Setup:
                 attempt('Vault',lambda:index_vault(d/'vault',d))
             if c.get('online'):
                 attempt('Wikipedia / Stack Exchange',lambda:install_core(d,True))
+            if c.get('roads'):
+                from .roads import region
+                attempt('OSM · SHA-256',lambda:region(d))
             if c.get('bbox'):
                 attempt('OSM',lambda:build_map_pack(d,'Area',c['bbox']))
             for key in keys:

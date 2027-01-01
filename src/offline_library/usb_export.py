@@ -46,7 +46,7 @@ def export_usb(repo: Path, dist: Path, dest: Path, include_vault: bool = False) 
         shutil.copytree(repo / folder, target / folder,
                         ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
     out_dist = target / "dist"; out_dist.mkdir(exist_ok=True)
-    for name in ("core.db", "manifest.json", "places.db", "map.svg",
+    for name in ("core.db", "manifest.json", "places.db", "roads.db", "map.svg",
                  "map-manifest.json", "registry.json"):
         if (dist / name).exists():
             _copy(dist / name, out_dist / name)

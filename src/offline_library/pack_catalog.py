@@ -134,7 +134,7 @@ def download_pack(dist: Path, key: str) -> dict:
 
 def core_total_bytes(dist: Path) -> int:
     total = 0
-    for name in ("core.db", "places.db", "map.svg"):
+    for name in ("core.db", "places.db", "roads.db", "map.svg"):
         f = dist / name
         if f.exists():
             total += f.stat().st_size

@@ -123,6 +123,10 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
             elif parsed.path in ('/games/order','/games/pairs'):
                 body=Path(__file__).with_name('games.html').read_bytes()
                 ctype='text/html; charset=utf-8'
+            elif not lan and parsed.path=="/routes" and (dist/"roads.db").exists():
+                from .roads import planner
+                body=planner(dist,params).encode()
+                ctype="text/html; charset=utf-8"
             elif parsed.path == "/packs":
                 body = render_packs(dist).encode(); ctype = "text/html; charset=utf-8"
             elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
@@ -136,6 +140,8 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
                         page=page.replace('</main>',f'<p><a href="/games/{game}">HiddenBytes · {label}</a></p></main>')
                 if not lan:
                     page=page.replace('</main>','<a href="/setup">Configura / Setup</a></main>')
+                    if (dist/"roads.db").exists():
+                        page=page.replace("</main>",'<p><a href="/routes">Percorsi / Routes · © OpenStreetMap contributors</a></p></main>')
                 else:
                     page=page.replace('<form>',f'<form><input type="hidden" name="code" value="{pairing_code}">').replace("href='/packs'",f'href="/packs?code={pairing_code}"').replace('href="/map.svg"',f'href="/map.svg?code={pairing_code}"')
                 body=page.encode()
