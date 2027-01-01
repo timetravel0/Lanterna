@@ -18,7 +18,8 @@ def _save(dist: Path, reg: dict) -> None:
     (dist / "registry.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False))
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 def install_pack(dist: Path, pack_file: Path, manifest: dict, name: str) -> dict:
     expected = None

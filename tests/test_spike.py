@@ -5,7 +5,9 @@ from offline_library.pack_builder import build_all
 from offline_library.search import search_all, search_zim
 from offline_library.server import render
 
-DIST = Path(__file__).parents[1] / "dist"
+import tempfile
+_TMP = tempfile.TemporaryDirectory()
+DIST = Path(_TMP.name)
 
 def test_build_manifest_no_nc():
     m = build_all(DIST)
@@ -18,5 +20,5 @@ def test_unified_search_and_zim():
 
 def test_render_badge_splash_no_external_assets():
     page = render(DIST, "pane senza forno")
-    assert "v0.9.0" in page and "worlds.hiddenbytes.dev" in page
+    assert "v1.0.0-rc1" in page and "worlds.hiddenbytes.dev" in page
     assert "http://" not in page.replace("https://worlds.hiddenbytes.dev", "")

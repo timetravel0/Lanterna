@@ -52,7 +52,7 @@ def search_zim(zim: Path, query: str, limit: int = 10) -> list[dict]:
                         "license": "see manifest"})
     return results
 
-def search_all(dist: Path, query: str, limit: int = 10) -> list[dict]:
+def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[dict]:
     db = dist / "core.db" if (dist / "core.db").exists() else dist / "core-sample.db"
     core = search_sqlite(db, query, limit)
     seen = {r["id"] for r in core}
@@ -67,7 +67,7 @@ def search_all(dist: Path, query: str, limit: int = 10) -> list[dict]:
     try:
         from .map_pack import search_places
         from .vault import search_vault
-        extra = search_vault(dist, query, 3) + [
+        extra = (search_vault(dist, query, 3) if private else []) + [
             {"id": f"place-{r['name']}", "title": r["name"], "body": r["kind"],
              "area": "Mappa", "origin": "mappa", "source": r["source"], "license": "ODbL"}
             for r in search_places(dist, query, 3)]

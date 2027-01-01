@@ -1,0 +1,45 @@
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lanterna · Setup</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 80% 0,#1b3045,transparent 55%),#0b1220;color:#f4f6fb;font:16px/1.5 system-ui;margin:0}main{max-width:850px;margin:auto;padding:32px 22px}header,nav,label{display:flex;align-items:center;gap:12px}header,nav{justify-content:space-between}header{font-size:21px;font-weight:700;margin-bottom:36px}small,p,footer{color:#b9c7dc}small{display:block;font-size:14px;font-weight:400}em,a{color:#ffca67;font-style:normal}em{font:bold 13px system-ui;letter-spacing:2px}h1{font-size:clamp(30px,5vw,44px);line-height:1.12;margin:12px 0}p{margin:10px 0 22px}button,select,input{font:inherit;color:inherit;background:#16213a;padding:11px;border:1px solid #394d64;border-radius:12px;cursor:pointer;max-width:100%}button{font-weight:650}button:last-child{background:#ffc35a;color:#241807;padding:13px 24px;border:none}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}label,details{padding:18px;border:1px solid #35475e;border-radius:16px;background:#142137;cursor:pointer}label:has(:checked){border-color:#ffc35a;background:#292739}input{accent-color:#ffc35a;width:19px;height:19px;margin:0;flex:none}details,nav{margin-top:16px}details label{margin-top:10px}nav{padding-top:18px;border-top:1px solid #33415a}footer{text-align:center;font-size:13px;margin:28px 0}a{text-decoration:none}header span{display:flex;align-items:center;gap:12px}svg{width:30px}strong{display:block} @media(max-width:610px){section{grid-template-columns:1fr;gap:9px}label,details{padding:13px}main{padding:18px}header{margin-bottom:24px}button:last-child{padding:13px 18px}}
+</style><main><header><span><svg viewBox="0 0 32 40" fill="none" stroke="#ffc35a" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="7" r="5"/><path d="M4 14L16 8 28 14ZM8 16L5 34H27L24 16M4 38H28"/><path fill="#ffc35a" d="M16 19Q8 30 16 30T16 19"/></svg>Lanterna</span><select aria-label=Lingua id=lang><option>Italiano</option><option>English</option></select></header><div id=page></div><footer>LANTERNA vVERSION · <a href=https://worlds.hiddenbytes.dev>HiddenBytes</a></footer></main>
+<script>
+const [catalog,sets]=CATALOG_DATA
+let step=0,key='casa',chosen=new Set(sets.casa.packs),vault=false,region=0,online=false,box="44.48,11.32,44.52,11.38"
+const t=(a,b)=>lang.selectedIndex?b:a
+function draw(){
+let mb=[...chosen].reduce((s,k)=>s+catalog[k].approx_mb,0)
+let title=[t('Cosa vuoi portare con te?','What will you take with you?'),t('Mappa e archivio','Map and vault'),t('Controlla la tua scelta','Review your choices'),t('Preparazione','Preparing')][step]
+let total=t('Extra stimati','Estimated extras')+' · '+mb+' MB'
+page.innerHTML='<em>'+t('INSTALLAZIONE','SETUP')+' / 0'+(step+1)+' — 04</em><h1>'+title+'</h1>'+[
+'<p>'+t('Guide incluse. Mappa facoltativa. Puoi aggiungere altri contenuti anche più avanti.','Guides included. Optional map. Add more content later.')+'</p><section>'+Object.entries(sets).map(([k,v],i)=>'<label><input type=radio name=p '+(key===k?'checked':'')+' onchange="pick(this.value)" value="'+k+'"><div><strong>'+t(['Leggera','Casa','Famiglia','Completa'][i],['Light','Home','Family','Full'][i])+'</strong><small>'+t(['Solo la base','Wikipedia IT, cucina e salute','Casa, inglese e dizionari','Famiglia, fai da te e altro'][i],['Just the basics','Italian wiki, cooking and health','Home, English and dictionaries','Family, DIY and more'][i])+'</small><em>+ '+v.packs.reduce((s,x)=>s+catalog[x].approx_mb,0)+' MB</em></div></label>').join('')+'</section><details '+(!key?'open':'')+'><summary>'+t('Personalizza i contenuti','Customise content')+' ('+chosen.size+')</summary>'+Object.entries(catalog).map(([k,v])=>'<label><input type=checkbox value="'+k+'" '+(chosen.has(k)?'checked':'')+' onchange="togglePack(this)"><div>'+v.title+'<small>'+v.license+' · '+v.approx_mb+' MB</small></div></label>').join('')+'</details>',
+'<p>© OpenStreetMap contributors · ODbL</p><select aria-label="Area" onchange="region=this.selectedIndex;draw()">'+[t('Senza mappa','No map'),t('Area campione','Sample region'),t('Personalizza','Custom')].map((x,i)=>'<option '+(region===i?'selected':'')+'>'+x+'</option>').join('')+'</select><p>'+t('Sud, ovest, nord, est','South, west, north, east')+'</p><input id=bounds style="width:100%;height:auto" aria-label="Bounding box" '+(region===2?'':'disabled')+' oninput="box=this.value"><label><input type=checkbox '+(online?'checked':'')+' onchange="online=this.checked">'+t('Amplia il Core via internet','Expand Core online')+'</label><label><input type=checkbox '+(vault?'checked':'')+' onchange="vault=this.checked">'+t('Archivio privato su questo computer, escluso dalla USB','Private vault on this computer, excluded from USB')+'</label>',
+'<p>'+t('Base e mappa','Core and map')+' · '+total+'</p>'+[...chosen].map(k=>'<small>'+catalog[k].title+'</small>').join('')+'<p>'+t('Spazio libero','Free space')+' · FREE_MB MB</p><p>'+t('Le guide funzionano subito. I contenuti extra richiedono internet.','Guides work offline. Extras need internet.')+'</p>',
+'<p id=status aria-live=polite>Core · SHA-256</p>'
+][step]+'<nav>'+(step?'<button onclick="step--;draw()">'+t('Indietro','Back')+'</button>':'<small>'+total+'</small>')+'<button onclick="nextStep()">'+[t('Continua','Continue'),t('Riepilogo','Review'),t('Prepara','Prepare'),t('Ricomincia','Restart')][step]+'</button></nav>'
+if(step===1)document.querySelector('#bounds').value=region===2?box:'44.48,11.32,44.52,11.38'
+if(step===3)document.querySelector('nav').style.display='none'
+}
+async function nextStep(){
+ if(step<2){step++;draw();return}
+ step=3;draw()
+ const el=document.querySelector('#status')
+ try{
+ const cfg={packs:[...chosen],vault,online,lang:lang.selectedIndex?'en':'it',bbox:region?(region===2?box:'44.48,11.32,44.52,11.38').split(','):null}
+ const res=await fetch('/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})
+ if(!res.ok)throw Error(await res.text())
+ for(;;){
+ const state=await (await fetch('/progress')).json()
+ el.textContent=state.task+' · '+state.errors.join(' / ')
+ if(!state.busy){
+ if(!state.errors.length){location.href='/';return}
+ break
+ }
+ await new Promise(r=>setTimeout(r,600))
+ }
+ }catch(e){el.textContent=e.message}
+ el.insertAdjacentHTML('afterend','<a href="/">Apri / Open Core</a> · <button onclick="step=1;draw()">Riprova / Retry</button>')
+}
+function pick(k){key=k;chosen=new Set(sets[k].packs);draw()}
+function togglePack(el){key='';if(el.checked)chosen.add(el.value);else chosen.delete(el.value);draw()}
+lang.onchange=draw;draw()
+</script></html>

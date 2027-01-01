@@ -125,7 +125,7 @@ def fetch_real_selection(cache: Path | None = None) -> list[Document]:
             docs += fetch()
         except Exception as e:  # keep building with what arrived
             errors.append(str(e))
-    if cache is not None and docs:
+    if cache is not None and (docs or cache.exists()):
         cache.parent.mkdir(parents=True, exist_ok=True)
         cached = []
         if cache.exists():

@@ -12,11 +12,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
+from .setup import Setup
 from .search import search_all
 from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
-def render(dist: Path, query: str = "") -> str:
-    results = search_all(dist, query) if query else []
+def render(dist: Path, query: str = "", private=True) -> str:
+    results = search_all(dist, query, private=private) if query else []
     items = "".join(
         f"<article><h2>{html.escape(r['title'])}</h2>"
         f"<p>{html.escape(r.get('body',''))}</p>"
@@ -70,12 +71,32 @@ def lan_ip() -> str:
 def make_server(dist: Path, port: int = 8765, lan: bool = False,
                 pairing_code: str | None = None) -> HTTPServer:
     host = "0.0.0.0" if lan else "127.0.0.1"
+    setup=Setup(dist)
     class Handler(BaseHTTPRequestHandler):
         def _authorised(self, params) -> bool:
             if not lan or not pairing_code:
                 return True
             given = params.get("code", [""])[0] or self.headers.get("X-Lanterna-Code", "")
             return secrets.compare_digest(given, pairing_code)
+        def do_POST(self):
+            origin='http://127.0.0.1:'+str(self.server.server_port)
+            if (lan or self.path!='/setup' or self.headers.get('Origin')!=origin
+                    or self.headers.get('Host')!=origin[7:] or self.headers.get('Content-Type')!='application/json'):
+                return self.send_error(403)
+            try:
+                size=int(self.headers.get('Content-Length',0))
+                if not 0<size<8192:
+                    return self.send_error(413)
+                setup.start(json.loads(self.rfile.read(size)))
+            except (TypeError,ValueError,KeyError) as ex:
+                msg=str(ex).encode()
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(msg)
+                return
+            self.send_response(202)
+            self.end_headers()
+
         def do_GET(self):
             parsed = urlparse(self.path)
             params = parse_qs(parsed.query)
@@ -90,14 +111,30 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
                 self.send_response(401); self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(body))); self.end_headers()
                 self.wfile.write(body); return
+            elif not lan and parsed.path == '/progress':
+                body=json.dumps(setup.state).encode()
+                ctype='application/json'
+            elif not lan and (parsed.path == '/setup' or not setup.ok):
+                body=setup.page().encode()
+                ctype='text/html; charset=utf-8'
+            elif not setup.ok:
+                body=b'Lanterna: setup locale / local setup'
+                ctype='text/plain'
             elif parsed.path == "/packs":
                 body = render_packs(dist).encode(); ctype = "text/html; charset=utf-8"
             elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
                 body = (dist / "map.svg").read_bytes(); ctype = "image/svg+xml"
             else:
-                body = render(dist, params.get("q", [""])[0]).encode()
+                prefs=dist/'settings.json'
+                cfg=json.loads(prefs.read_text()) if prefs.exists() else {}
+                page=render(dist, params.get("q", [""])[0],private=not lan and cfg.get('vault',True))
+                if not lan:
+                    page=page.replace('</main>','<a href="/setup">Configura / Setup</a></main>')
+                else:
+                    page=page.replace('<form>',f'<form><input type="hidden" name="code" value="{pairing_code}">').replace("href='/packs'",f'href="/packs?code={pairing_code}"').replace('href="/map.svg"',f'href="/map.svg?code={pairing_code}"')
+                body=page.encode()
                 ctype = "text/html; charset=utf-8"
-            self.send_response(200); self.send_header("Content-Type", ctype)
+            self.send_response(200); self.send_header("Cache-Control","no-store"); self.send_header("Referrer-Policy","no-referrer"); self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body))); self.end_headers()
             self.wfile.write(body)
         def log_message(self, *args): pass
