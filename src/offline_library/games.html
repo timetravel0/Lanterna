@@ -1,0 +1,43 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>HiddenBytes · Giochi</title>
+<style>body{font:18px system-ui;margin:4vh auto;padding:1em;max-width:480px;background:#0b1220;color:white}a{color:#ffc35a}button{color:white;background:#203250;border:1px solid #789;border-radius:12px;font:inherit;padding:14px;cursor:pointer}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}#grid button{font-size:26px;height:75px}button:disabled{color:#ffc35a}footer{margin-top:40px}</style>
+<a href="/">← Lanterna</a><h1 id=title></h1><p aria-live=polite id=info></p><main id=grid></main><button onclick="start()">Nuova partita / Restart</button>
+<footer><a href=https://worlds.hiddenbytes.dev>HiddenBytes</a> · GPL-3.0-or-later</footer>
+<script>
+const pairs=location.pathname.endsWith('pairs')
+let turn,first,waiting,deck
+function start(){
+ title.textContent=pairs?'Trova le coppie · Pairs':'In ordine · In order'
+ info.textContent=pairs?'Abbina i simboli / Match symbols':'Tocca da 1 a 9 / Tap 1 to 9'
+ grid.replaceChildren()
+ deck=pairs?Array.from('◆●▲★☀☘◆●▲★☀☘'):Array.from('123456789')
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[deck[i],deck[j]]=[deck[j],deck[i]]
+ }
+ first=null;turn=0;waiting=false
+ deck.forEach((v,i)=>{
+  const b=document.createElement('button')
+  b.textContent=pairs?'?':v
+  b.onclick=()=>{
+   if(waiting)return
+   if(pairs){
+    b.disabled=true;b.textContent=v
+    if(!first){first=b;return}
+    if(first.textContent!==v){
+     waiting=true
+     const old=first
+     setTimeout(()=>{
+      if(!b.isConnected)return
+      old.disabled=b.disabled=false;old.textContent=b.textContent='?';waiting=false
+     },700)
+    }else turn+=2
+    first=null
+   }else if(Number(v)===turn+1){turn++;b.disabled=true}
+   if(turn===deck.length)info.textContent='Hai vinto! / You win!'
+  }
+  grid.append(b)
+ })
+}
+start()
+</script></html>

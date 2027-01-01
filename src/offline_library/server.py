@@ -120,6 +120,9 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
             elif not setup.ok:
                 body=b'Lanterna: setup locale / local setup'
                 ctype='text/plain'
+            elif parsed.path in ('/games/order','/games/pairs'):
+                body=Path(__file__).with_name('games.html').read_bytes()
+                ctype='text/html; charset=utf-8'
             elif parsed.path == "/packs":
                 body = render_packs(dist).encode(); ctype = "text/html; charset=utf-8"
             elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
@@ -128,6 +131,9 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
                 prefs=dist/'settings.json'
                 cfg=json.loads(prefs.read_text()) if prefs.exists() else {}
                 page=render(dist, params.get("q", [""])[0],private=not lan and cfg.get('vault',True))
+                for game,label in [('order','In ordine'),('pairs','Coppie')]:
+                    if game in cfg.get('games',[]):
+                        page=page.replace('</main>',f'<p><a href="/games/{game}">HiddenBytes · {label}</a></p></main>')
                 if not lan:
                     page=page.replace('</main>','<a href="/setup">Configura / Setup</a></main>')
                 else:

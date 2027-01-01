@@ -5,3 +5,8 @@ Wizard locale su /setup, lingua e preset, bbox, vault, spazio e avanzamento per 
 
 ## M2
 Linux PyInstaller 26332616 byte. Ricerca via eseguibile in 1,08/1,14 s dal wizard. Windows e macOS non certificati. Vedi bundle.md. Prossimo passo giochi.
+
+## M3
+Due giochi originali GPLv3+ in games.html selezionabili separatamente nel wizard. Nessun asset di terzi. Chromium offline ha completato In ordine da 1 a 9 con vittoria. Coppie da provare manualmente. Non sono port dei titoli preesistenti. La scelta abilita i link, il sorgente è incluso nel bundle.
+
+Audit 1 gennaio 2027 [Wikijunior IT](https://it.wikibooks.org/wiki/Wikijunior). La pagina di progetto cita GFDL. Prima di includere un modulo servono revisione, cronologia, attribuzioni e verifica separata di ogni immagine. Nessun modulo importato, nessuna eccezione NC. Rimangono le guide scuola originali. Prossimo passo mappa.
