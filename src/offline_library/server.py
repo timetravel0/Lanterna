@@ -1,11 +1,13 @@
-"""Local reader server module (stdlib only, offline by construction).
+"""Reader server module (stdlib only, offline by construction).
 
-Purpose: judgeable spike UI on localhost / home network, badge visible,
-HiddenBytes splash with worlds.hiddenbytes.dev link at the bottom.
-Inputs: dist folder, port. Outputs: HTML search page. No external requests.
-Residual: no vault, pack manager or map view in spike.
+Purpose: Lanterna UI on this computer, and on the home network when
+explicitly enabled with a pairing code. Badge visible, HiddenBytes
+splash with worlds.hiddenbytes.dev link at the bottom, map view.
+Inputs: dist folder, port, lan flag, pairing code.
+Outputs: HTML search page, /health.json, /map.svg. No external requests.
+Residual: HTTPS on LAN and native app shell come later.
 """
-import html, json
+import html, json, secrets, socket
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -20,28 +22,65 @@ def render(dist: Path, query: str = "") -> str:
         f"<small>{html.escape(r.get('area',''))} · {html.escape(r.get('source',''))} · "
         f"{html.escape(r.get('license',''))} · {html.escape(r.get('origin',''))}</small></article>"
         for r in results) or ("<p>Nessun risultato / No results.</p>" if query else
-        "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, fotosintesi.</p>")
+        "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, farmacia.</p>"
+        + ('<p><a href="/map.svg">Apri la mappa regionale offline</a></p>' if (dist / "map.svg").exists() else ""))
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanterna — libreria offline</title>
 <style>body{{font-family:system-ui;margin:0;background:#0b1220;color:#f4f6fb}}
 main{{max-width:760px;margin:auto;padding:24px}}input{{width:100%;padding:14px;font-size:18px;border-radius:12px;border:0}}
 article{{background:#16213a;border-radius:14px;padding:16px;margin:14px 0}}small{{color:#aeb9cf}}
-.badge{{display:inline-block;background:#1d4ed8;padding:4px 10px;border-radius:999px}}
+.badge{{display:inline-block;background:#f5b942;color:#201503;font-weight:700;padding:4px 10px;border-radius:999px}}
 footer{{text-align:center;padding:28px}}a{{color:#93c5fd}}</style></head><body><main>
-<p class="badge">v{__version__} · gratis · open source GPL-3.0</p>
+<p class="badge">LANTERNA v{__version__} · gratis · open source GPL-3.0</p>
 <h1>Lanterna · la biblioteca di casa</h1>
 <form><input name="q" value="{html.escape(query)}" placeholder="Una domanda, Wi-Fi spento…" autofocus></form>
 {items}</main>
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
 </body></html>"""
 
-def serve(dist: Path, port: int = 8765) -> None:
+def lan_ip() -> str:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("192.168.1.1", 80)); ip = s.getsockname()[0]; s.close()
+        return ip
+    except OSError:
+        return "127.0.0.1"
+
+def make_server(dist: Path, port: int = 8765, lan: bool = False,
+                pairing_code: str | None = None) -> HTTPServer:
+    host = "0.0.0.0" if lan else "127.0.0.1"
     class Handler(BaseHTTPRequestHandler):
+        def _authorised(self, params) -> bool:
+            if not lan or not pairing_code:
+                return True
+            given = params.get("code", [""])[0] or self.headers.get("X-Lanterna-Code", "")
+            return secrets.compare_digest(given, pairing_code)
         def do_GET(self):
-            q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
-            body = render(dist, q).encode()
-            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            parsed = urlparse(self.path)
+            params = parse_qs(parsed.query)
+            if parsed.path == "/health.json":
+                body = json.dumps({"name": "lanterna", "version": __version__,
+                                   "status": "ok", "lan": lan}).encode()
+                ctype = "application/json"
+            elif not self._authorised(params):
+                body = ("<h1>Lanterna</h1><p>Serve il codice di abbinamento mostrato "
+                        "sul computer di casa: aggiungi ?code=CODICE all'indirizzo.</p>").encode()
+                ctype = "text/html; charset=utf-8"
+                self.send_response(401); self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body))); self.end_headers()
+                self.wfile.write(body); return
+            elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
+                body = (dist / "map.svg").read_bytes(); ctype = "image/svg+xml"
+            else:
+                body = render(dist, params.get("q", [""])[0]).encode()
+                ctype = "text/html; charset=utf-8"
+            self.send_response(200); self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body))); self.end_headers()
+            self.wfile.write(body)
         def log_message(self, *args): pass
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    return HTTPServer((host, port), Handler)
+
+def serve(dist: Path, port: int = 8765, lan: bool = False,
+          pairing_code: str | None = None) -> None:
+    make_server(dist, port, lan, pairing_code).serve_forever()

@@ -16,6 +16,9 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.5.0**: eseguibile singolo `lanterna` (build Linux provata,
+  script Windows/macOS + CI pronta), rete domestica `--lan` con codice
+  di abbinamento per telefono/tablet, `/health.json`, mappa in UI
 - **v0.4.0**: mappa regionale OSM (campione Bologna centro, 342 luoghi
   utili, attribuzione ODbL), vault personale locale, pack manager con
   checksum e rimozione reversibile; gate 50/50, test 6/6
@@ -47,6 +50,11 @@ Core leggero (≤4 GB) con selezione curata e pipeline aperta; contenuti
 grandi (Wikipedia completa, DIY completo) come pack opzionali gratuiti.
 Zero contenuti con licenza NonCommercial nei pack ufficiali; ogni pack
 dichiara fonte, licenza, data e checksum.
+
+## Installa / Install
+
+Vedi `docs/installazione.md`: eseguibile singolo, doppio clic, nessun
+account. Telefono/tablet: `lanterna --lan` e codice di abbinamento.
 
 ## Prova l'MVP / Try the MVP
 
