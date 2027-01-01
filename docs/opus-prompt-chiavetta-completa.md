@@ -7,6 +7,38 @@ conferme intermedie: le decisioni sono già prese qui sotto. Fermati
 solo ai gate marcati STOP e ai blocchi reali (credenziali, permessi
 account, spesa), dichiarandoli.
 
+## Prima istruzione — cerca soluzioni simili e prendi riferimenti
+
+**Prima di scrivere qualsiasi codice**, cerca e studia le soluzioni
+simili esistenti per costruire lo strumento perfetto: compatibile con
+Windows, macOS, Linux, telefono/tablet e browser, completamente open.
+Il riferimento è specifica di meccaniche e qualità, mai da copiare in
+nome, testi, grafica o selezione.
+
+Cerca almeno, verificando alla fonte ufficiale (sito, repo, licenza,
+ultima release, piattaforme supportate):
+
+- lettori e formati offline: Kiwix/openZIM, Kolibri, Internet-in-a-Box,
+  Endless OS, WikiMed e app Wikipedia offline;
+- mappe offline open: OsmAnd, Organic Maps, Protomaps/PMTiles,
+  Valhalla/OSRM per routing;
+- distribuzione e aggiornamenti: torrent/mirror, IPFS, delta update,
+  firma e checksum in progetti open maturi;
+- UX zero-fatica: wizard primo avvio, catalogo pack granulare, ricerca
+  unica, accessibilità in prodotti offline/educativi;
+- alternative commerciali simili al riferimento Instagram, solo per
+  meccaniche e promessa, mai espressione.
+
+Consegna obbligatoria di questa fase, in `docs/riferimenti-soluzioni.md`:
+tabella comparativa con fonte+link+data, licenza, piattaforme, formato
+dati, dimensione, modello aggiornamenti, cosa adottare, cosa scartare e
+perché, rischi licenza/compatibilità. Aggiorna
+`docs/gap-analysis-blackout-files.md` con ciò che impari e registra
+ogni tecnica adottata con provenienza. Se un riferimento cambia una
+decisione di questo prompt, dichiara il conflitto con evidenza e segui
+la soluzione più open e compatibile, senza rompere le regole sotto.
+Nessun codice prima che questa ricerca sia scritta e committata.
+
 ## Residuali prima — stato verificato v0.9.0
 
 Leggi prima: `AGENTS.md`, `docs/gap-analysis-blackout-files.md`,
@@ -40,10 +72,13 @@ hai usato end to end; badge e test non sono giudizio utente.
 
 ## Milestone
 
-### M0 — Audit usato (nessun codice nuovo)
-Clona pulito, `setup_all.py --light`, avvia, cerca 10 domande reali
-IT/EN a rete spenta, esporta USB in cartella e verifica. Report in
-`docs/audit-m0.md` con tempi, dimensioni, difetti riprodotti.
+### M0 — Ricerca riferimenti + audit usato (nessun codice nuovo)
+Prima la ricerca soluzioni simili qui sopra, committata in
+`docs/riferimenti-soluzioni.md`. Poi clona pulito,
+`setup_all.py --light`, avvia, cerca 10 domande reali IT/EN a rete
+spenta, esporta USB in cartella e verifica. Report in
+`docs/audit-m0.md` con tempi, dimensioni, difetti riprodotti e
+decisioni prese dai riferimenti per le milestone successive.
 
 ### M1 — Wizard primo avvio senza terminale (P0, target v1.0.0)
 Al primo avvio senza `dist/core.db`, UI guidata nel browser: lingua
