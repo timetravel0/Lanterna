@@ -205,21 +205,11 @@ def download_pack(dist: Path, key: str, progress=None) -> dict:
 
     if dest.exists() and pm.sha256(dest) == digest:
         return activate(dist, key, dest, digest, url, info)
-    import tempfile
+    from .transfer import fetch
 
-    with tempfile.TemporaryDirectory(dir=dest_dir) as tmp:
-        stage = Path(tmp) / filename
-        with (
-            urllib.request.urlopen(
-                urllib.request.Request(url, headers=UA), timeout=120
-            ) as r,
-            stage.open("wb") as f,
-        ):
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
-                if progress:
-                    progress(f.tell())
-        return activate(dist, key, stage, digest, url, info)
+    stage = dest_dir / ".partial" / digest / filename
+    fetch(url, stage, digest, UA, progress)
+    return activate(dist, key, stage, digest, url, info)
 
 
 def core_total_bytes(dist: Path) -> int:

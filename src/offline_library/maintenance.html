@@ -1,0 +1,26 @@
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lanterna · Pacchetti</title>
+<style>body{font:17px system-ui;max-width:760px;margin:auto;padding:24px;background:#0b1220;color:#f4f6fb}article{background:#16213a;padding:14px;margin:12px 0;border-radius:12px}button{padding:12px;border-radius:10px;border:0;margin:4px;background:#ffcb68;color:#191303;font-weight:bold}a{color:#a3cdff}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{display:block}</style>
+<a href="/">← Lanterna</a><h1>Pacchetti / Packs</h1>
+<p>FREE_MB MB liberi / free</p>
+<a href="/setup">Aggiungi o riprendi / Add or resume</a><p>
+<button onclick="run('verify')">Verifica SHA-256</button>
+<button onclick="run('check')">Controlla online / Check updates</button>
+<pre role=status></pre>ROWS
+<footer><a href="https://worlds.hiddenbytes.dev">HiddenBytes</a></footer>
+<script>
+async function run(action,key){
+ const out=document.querySelector('pre')
+ const busy=v=>document.querySelectorAll('button').forEach(b=>b.disabled=v)
+ busy(true)
+ try{
+ const r=await fetch('/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key})})
+ if(!r.ok)throw Error(await r.text())
+ for(;;){
+ const s=await (await fetch('/progress')).json()
+ out.textContent=s.busy?s.task:s.errors.length?s.errors.join('\n'):JSON.stringify(s.result,null,2)
+ if(!s.busy){if(!s.errors.length&&key)location.reload();break}
+ await new Promise(resolve=>setTimeout(resolve,500))
+ }
+ }catch(e){out.textContent=e.message}finally{busy(false)}
+}
+</script></html>

@@ -57,12 +57,35 @@ class Setup:
             .replace("FREE_MB", str(shutil.disk_usage(self.d).free // 1000000))
         )
 
+    def maintain(self, c):
+        from .maintenance import execute
+
+        if not self.lock.acquire(False):
+            raise ValueError("Busy")
+        self.state = dict(task="SHA-256", busy=True, errors=[])
+
+        def worker():
+            try:
+                self.state["result"] = execute(
+                    self.d,
+                    c["action"],
+                    c.get("key"),
+                    lambda task: self.state.update(task=task),
+                )
+            except Exception as exc:
+                self.state["errors"].append(str(exc))
+            finally:
+                self.state["busy"] = False
+                self.lock.release()
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def start(self, c):
+        if "action" in c:
+            return self.maintain(c)
         keys = list(dict.fromkeys(c["packs"]))
         if any(k not in CATALOG for k in keys) or c["lang"] not in ("it", "en"):
             raise ValueError("Scelta non valida")
-        if estimate_mb(keys) * 1000000 > shutil.disk_usage(self.d).free:
-            raise ValueError("Spazio insufficiente / Not enough space")
         if c.get("bbox"):
             s, w, n, e = map(float, c["bbox"])
             if not (

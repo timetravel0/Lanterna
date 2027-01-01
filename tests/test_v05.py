@@ -18,7 +18,7 @@ def test_health_and_local_ui(tmp_path):
     )
     assert health["name"] == "lanterna" and health["status"] == "ok"
     page = urllib.request.urlopen(f"http://127.0.0.1:{port}/").read().decode()
-    assert "LANTERNA v1.0.0-rc1" in page and "worlds.hiddenbytes.dev" in page
+    assert "LANTERNA v1.0.0-rc2" in page and "worlds.hiddenbytes.dev" in page
     srv.shutdown()
 
 

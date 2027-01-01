@@ -185,7 +185,12 @@ def make_server(
                 body = planner(dist, params).encode()
                 ctype = "text/html; charset=utf-8"
             elif parsed.path == "/packs":
-                body = render_packs(dist).encode()
+                if lan:
+                    body = render_packs(dist).encode()
+                else:
+                    from .maintenance import page as management
+
+                    body = management(dist).encode()
                 ctype = "text/html; charset=utf-8"
             elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
                 body = (dist / "map.svg").read_bytes()

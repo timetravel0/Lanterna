@@ -49,3 +49,6 @@ Base campione Linux senza ZIM opzionali né registro 66298056 byte. Extra da siz
 | Completa | 5010218875 | 5,077 |
 
 La dimensione del wizard è una stima arrotondata per eccesso per ogni pack. Restano da completare catalogo interamente bilingue, ripresa parziale dei file, interfaccia di rollback e backup, visualizzazione cartografica delle tile, regioni stradali multiple pronte all'uso e validazione editoriale. Il backup riguarda gli originali, non rende cifrato l'indice nella cartella locale.
+
+## M8 · 1.0.0-rc2
+La pagina locale /packs permette controllo online, verifica SHA-256 dei pacchetti registrati, aggiornamento o riparazione con ultima edizione e rollback se esiste la copia precedente. Per un download interrotto riselezionare il pacchetto nel wizard. Il file parziale è isolato per digest, il server deve accettare Range per evitare la ripartenza da zero. Se l'edizione cambia il vecchio parziale resta da rimuovere. Spazio verificato sul residuo quando il server dichiara la dimensione. Provati HTTP 200, 206 e trasferimento troncato simulati. Nuovo job Intel macOS. Nessun esito CI disponibile per il precedente master. Restano da validare i sistemi non Linux e la riparazione di un supporto fisico.
