@@ -49,11 +49,59 @@ CATALOG = {
         "title": "Gardening Stack Exchange — giardino",
         "category": "stack_exchange", "prefix": "gardening.stackexchange.com_en_all",
         "license": "CC BY-SA (version by post date)", "approx_mb": 890},
+    "wikivoyage-it": {
+        "title": "Wikivoyage IT — guide di viaggio con immagini",
+        "category": "wikivoyage", "prefix": "wikivoyage_it_all_maxi",
+        "license": "CC BY-SA 4.0", "approx_mb": 581},
+    "wikivoyage-it-nopic": {
+        "title": "Wikivoyage IT — guide di viaggio senza immagini",
+        "category": "wikivoyage", "prefix": "wikivoyage_it_all_nopic",
+        "license": "CC BY-SA 4.0", "approx_mb": 115},
     "wikipedia-it-mini": {
         "title": "Wikipedia IT — tutte le introduzioni (pack opzionale)",
         "category": "wikipedia", "prefix": "wikipedia_it_all_mini",
         "license": "CC BY-SA 4.0", "approx_mb": 3300},
 }
+
+AREAS = {
+    "wikipedia-it-top": ("Enciclopedia", "it"), "simple-english-mini": ("Enciclopedia", "en"),
+    "cooking-se": ("Cucina", "en"), "wiktionary-it": ("Dizionario", "it"),
+    "wiktionary-simple": ("Dizionario", "en"), "medicine-it": ("Salute", "it"),
+    "medicine-en-mini": ("Salute", "en"), "diy-se-full": ("Casa/DIY", "en"),
+    "gardening-se": ("Giardino", "en"), "wikipedia-it-mini": ("Enciclopedia", "it"),
+    "wikivoyage-it": ("Viaggi", "it"), "wikivoyage-it-nopic": ("Viaggi", "it"),
+}
+for _k, (_a, _l) in AREAS.items():
+    if _k in CATALOG:
+        CATALOG[_k].update(area=_a, lang=_l)
+
+PRESETS = {
+    "leggera": {"title": "Leggera — solo Core curato e mappa", "packs": []},
+    "casa": {"title": "Casa — enciclopedia IT, cucina, salute IT",
+             "packs": ["wikipedia-it-top", "cooking-se", "medicine-it"]},
+    "famiglia": {"title": "Famiglia — bilingue completa consigliata (~1,87 GB)",
+                 "packs": ["wikipedia-it-top", "simple-english-mini", "cooking-se",
+                           "wiktionary-it", "medicine-it", "medicine-en-mini",
+                           "wiktionary-simple"]},
+    "completa": {"title": "Completa — famiglia + giardino, viaggi, DIY intero",
+                 "packs": ["wikipedia-it-top", "simple-english-mini", "cooking-se",
+                           "wiktionary-it", "medicine-it", "medicine-en-mini",
+                           "wiktionary-simple", "gardening-se", "wikivoyage-it-nopic",
+                           "diy-se-full"]},
+}
+
+def estimate_mb(keys) -> int:
+    return sum(CATALOG[k]["approx_mb"] for k in keys)
+
+def catalog_status(dist) -> list:
+    installed = pm.list_packs(dist)
+    rows = []
+    for key, info in CATALOG.items():
+        entry = installed.get(key, {})
+        rows.append({"key": key, **info,
+                     "installed": bool(entry.get("enabled")),
+                     "installed_mb": round(entry.get("bytes", 0) / 1e6) or None})
+    return rows
 
 def latest_file(category: str, prefix: str) -> str:
     req = urllib.request.Request(f"{BASE}/{category}/", headers=UA)

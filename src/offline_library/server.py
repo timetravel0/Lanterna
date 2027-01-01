@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
 from .search import search_all
+from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
 def render(dist: Path, query: str = "") -> str:
     results = search_all(dist, query) if query else []
@@ -22,7 +23,7 @@ def render(dist: Path, query: str = "") -> str:
         f"<small>{html.escape(r.get('area',''))} · {html.escape(r.get('source',''))} · "
         f"{html.escape(r.get('license',''))} · {html.escape(r.get('origin',''))}</small></article>"
         for r in results) or ("<p>Nessun risultato / No results.</p>" if query else
-        "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, farmacia.</p>"
+        "<p>Cerca in italiano o inglese: scottatura, tubo che perde, pane senza forno, farmacia.</p><p><a href='/packs'>Scegli cosa scaricare (pack)</a></p>"
         + ('<p><a href="/map.svg">Apri la mappa regionale offline</a></p>' if (dist / "map.svg").exists() else ""))
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -36,6 +37,25 @@ footer{{text-align:center;padding:28px}}a{{color:#93c5fd}}</style></head><body><
 <h1>Lanterna · la biblioteca di casa</h1>
 <form><input name="q" value="{html.escape(query)}" placeholder="Una domanda, Wi-Fi spento…" autofocus></form>
 {items}</main>
+<footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
+</body></html>"""
+
+def render_packs(dist: Path) -> str:
+    rows = "".join(
+        f"<article><h2>{'✓ ' if r['installed'] else ''}{html.escape(r['title'])}</h2>"
+        f"<small>{r['key']} · ~{r['approx_mb']} MB · {r.get('area','')}/{r.get('lang','')} · "
+        f"{html.escape(r['license'])} · {'installato' if r['installed'] else 'da scaricare: python tools/choose_packs.py --packs ' + r['key']}</small></article>"
+        for r in catalog_status(dist))
+    presets = "".join(f"<p><strong>{name}</strong> ~{estimate_mb(p['packs'])} MB — {html.escape(p['title'])}</p>"
+                      for name, p in PRESETS.items())
+    return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lanterna — pack</title>
+<style>body{{font-family:system-ui;margin:0;background:#0b1220;color:#f4f6fb}}
+main{{max-width:760px;margin:auto;padding:24px}}article{{background:#16213a;border-radius:14px;padding:14px;margin:12px 0}}
+small{{color:#aeb9cf}}a{{color:#93c5fd}}footer{{text-align:center;padding:28px}}</style></head><body><main>
+<h1>Scegli cosa scaricare</h1><p>Ogni pack è gratis, con licenza e dimensione dichiarate.
+Scelta granulare o preset, poi checksum verificato a download finito.</p>{presets}{rows}
+<p><a href="/">Torna alla ricerca</a></p></main>
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>
 </body></html>"""
 
@@ -70,6 +90,8 @@ def make_server(dist: Path, port: int = 8765, lan: bool = False,
                 self.send_response(401); self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(body))); self.end_headers()
                 self.wfile.write(body); return
+            elif parsed.path == "/packs":
+                body = render_packs(dist).encode(); ctype = "text/html; charset=utf-8"
             elif parsed.path == "/map.svg" and (dist / "map.svg").exists():
                 body = (dist / "map.svg").read_bytes(); ctype = "image/svg+xml"
             else:

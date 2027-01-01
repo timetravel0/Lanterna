@@ -16,6 +16,8 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
+- **v0.9.0**: scelta granulare pack (catalogo, preset leggera/casa/
+  famiglia/completa, pagina `/packs`) + mappa di cosa manca alla USB
 - **v0.8.1**: repo e release solo strumenti, mai dati scaricati;
   `tools/setup_all.py` scarica/costruisce tutto dalle fonti ufficiali
 - **v0.8.0**: copia USB guidata verificata (1,87 GB, vault escluso di
