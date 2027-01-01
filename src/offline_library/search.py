@@ -1,42 +1,19 @@
-"""Unified search module.
+"""Offline federated search across Core, active archives, local documents and places."""
 
-Purpose: one search across curated SQLite pack and ZIM archives (libzim).
-Inputs: query text, dist folder. Outputs: ranked results with source/license.
-Residual: synonym IT/EN mapping is a small spike table, to grow from gate data.
-"""
-
-import re, sqlite3
+import sqlite3
 from pathlib import Path
-
-SYNONYMS = {
-    "scottatura": ["ustione", "burn"],
-    "ustione": ["scottatura", "burn"],
-    "tubo": ["pipe", "perde", "leaking"],
-    "perde": ["leaking", "tubo"],
-    "pane": ["bread", "forno"],
-    "forno": ["oven", "pane"],
-    "acqua": ["water"],
-    "bici": ["bicycle", "foratura"],
-}
-
-
-def _terms(query: str) -> list[str]:
-    words = re.findall(r"[a-zàèéìòù0-9]+", query.lower())
-    out = list(words)
-    for w in words:
-        out += SYNONYMS.get(w, [])
-    return list(dict.fromkeys(out))
+from .ranking import expanded, rank, tokens, PLACES
 
 
 def search_sqlite(db: Path, query: str, limit: int = 10) -> list[dict]:
-    terms = _terms(query)
+    terms = expanded(query)
     if not terms:
         return []
     match = " OR ".join(f'"{t}"' for t in terms)
     con = sqlite3.connect(db)
     con.row_factory = sqlite3.Row
     rows = con.execute(
-        "SELECT id,title,lang,area,kind,body,source,license,date,bm25(docs) AS rank "
+        "SELECT id,title,lang,area,kind,body,source,license,date,bm25(docs,0,6,0,0,0,1,0,0,0) AS rank "
         "FROM docs WHERE docs MATCH ? ORDER BY rank LIMIT ?",
         (match, limit),
     ).fetchall()
@@ -77,7 +54,8 @@ def search_zim(zim: Path, query: str, limit: int = 10) -> list[dict]:
 
 def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[dict]:
     db = dist / "core.db" if (dist / "core.db").exists() else dist / "core-sample.db"
-    core = search_sqlite(db, query, limit)
+    depth = max(20, limit)
+    core = search_sqlite(db, query, depth) if db.exists() else []
     seen = {r["id"] for r in core}
     zim = []
     from .pack_manager import list_packs
@@ -90,7 +68,7 @@ def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[di
     for key, zf, entry in zim_files:
         if zf.exists():
             try:
-                for r in search_zim(zf, query, limit):
+                for r in search_zim(zf, query, depth):
                     if key == "sample" and r["id"] in seen:
                         continue
                     r.update(
@@ -101,22 +79,31 @@ def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[di
                     zim.append(r)
             except (RuntimeError, OSError, ValueError):
                 continue
-    try:
-        from .map_pack import search_places
-        from .vault import search_vault
+    from .map_pack import search_places
+    from .vault import search_vault
 
-        extra = (search_vault(dist, query, 3) if private else []) + [
-            {
-                "id": f"place-{r['name']}",
-                "title": r["name"],
-                "body": r["kind"],
-                "area": "Mappa",
-                "origin": "mappa",
-                "source": r["source"],
-                "license": "ODbL",
-            }
-            for r in search_places(dist, query, 3)
-        ]
-    except Exception:
-        extra = []
-    return (core + zim + extra)[:limit]
+    extra = []
+    terms = " ".join(tokens(query))
+    if terms and private:
+        try:
+            extra.extend(search_vault(dist, terms, depth))
+        except sqlite3.Error:
+            pass
+    location = " ".join(sorted(PLACES.intersection(expanded(query)))) or terms
+    if location:
+        try:
+            for r in search_places(dist, location, depth):
+                extra.append(
+                    dict(
+                        id=f"place-{r['lat']}-{r['lon']}",
+                        title=r["name"],
+                        body=r["kind"] + " · " + str(r["lat"]) + ", " + str(r["lon"]),
+                        area="Mappa",
+                        origin="mappa",
+                        source=r["source"],
+                        license="ODbL",
+                    )
+                )
+        except sqlite3.Error:
+            pass
+    return rank(core + zim + extra, query, limit)

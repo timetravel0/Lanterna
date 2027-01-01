@@ -29,7 +29,7 @@ def render(dist: Path, query: str = "", private=True, kids=False, code=None) -> 
         results = [
             vars(doc)
             for doc in DOCUMENTS + GUIDES
-            if doc.area in ("Scuola", "School")
+            if doc.area in ("Scuola", "School", "Bambini/Scuola", "Kids/School")
             and query.casefold() in (doc.title + " " + doc.body).casefold()
         ]
 

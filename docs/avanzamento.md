@@ -62,3 +62,6 @@ Prova Linux sul binario da 53235960 byte. Regione costiera scaricata con SHA-256
 
 ## M10 · 1.0.0-rc3
 I titoli ZIM aprono /read. Il lettore segue redirect e link interni, mantiene il codice LAN e serve risorse locali dai soli archivi abilitati. In Chromium 390 px aperta la voce Wiktionary bread crumbs e seguito il link a singular. 21 test verdi. Vista di lettura semplificata senza script, stili originali, SVG attivo e risorse esterne. Nessuna garanzia di fedeltà per pagine interattive. Prossima verifica ranking tra fonti.
+
+## M11 · ricerca federata
+Ricerca lessicale, espansione IT/EN e punteggio condiviso tra Core, archivi, luoghi e documenti locali. Il profilo scuola ora include le categorie bilingui. Nella regione alpina sia farmacia sia pharmacy mostrano sei luoghi. Gate originale 50/50. tools/audit_queries.py ripete le dieci riformulazioni della RC2, da 6/10 a 10/10 tra i primi tre. Le domande hanno guidato la taratura, non costituiscono un test indipendente. Non è ricerca semantica con embedding. Restano da misurare precisione su domande nuove e tempi con tutti gli archivi attivi.
