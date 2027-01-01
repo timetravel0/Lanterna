@@ -7,6 +7,10 @@ from .map_pack import build_map_pack
 
 SOURCE = "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf"
 DIGEST = "2cb8a925225c7cd2d3d2f54feda462f453159943ebfda5b0001b20509826e05d"
+COAST = (
+    "https://download.geofabrik.de/europe/monaco-latest.osm.pbf",
+    "c2b6fde8432e6bfbee34e2012a47ef0f4bfd7ca2b239f5e17ed88ebb41dba9ce",
+)
 CAR = set(
     "motorway trunk primary secondary tertiary unclassified residential living_street service".split()
 )
@@ -36,6 +40,7 @@ def region(d, url=SOURCE, digest=DIGEST, bbox=None):
 
         places = []
         lines = []
+        addresses = []
         for obj in osmium.FileProcessor(raw).with_locations():
             t = obj.tags
             if obj.is_node() and t.get("name") and (t.get("amenity") or t.get("shop")):
@@ -49,6 +54,12 @@ def region(d, url=SOURCE, digest=DIGEST, bbox=None):
                             lon=x,
                             osm_id=obj.id,
                         )
+                    )
+            if obj.is_node() and t.get("addr:street") and t.get("addr:housenumber"):
+                x, y = obj.location.lon, obj.location.lat
+                if inside(x, y):
+                    addresses.append(
+                        (t["addr:street"] + " " + t["addr:housenumber"], x, y)
                     )
             if not obj.is_way() or not t.get("highway"):
                 continue
@@ -74,12 +85,12 @@ def region(d, url=SOURCE, digest=DIGEST, bbox=None):
             for a, b in zip(nodes, nodes[1:]):
                 if a and b and inside(*a[1:]) and inside(*b[1:]):
                     lines.append((a, b, foot, car, direction))
-        compile_map(stage, lines, places, url, digest)
+        compile_map(stage, lines, places, url, digest, addresses)
         for name in ("roads.db", "places.db", "map.svg", "map-manifest.json"):
             (stage / name).replace(d / name)
 
 
-def compile_map(stage, lines, places, url, digest):
+def compile_map(stage, lines, places, url, digest, addresses=()):
     import mapbox_vector_tile as mvt
 
     if not lines:
@@ -89,6 +100,8 @@ def compile_map(stage, lines, places, url, digest):
     con.executescript(
         "CREATE TABLE nodes(id INTEGER PRIMARY KEY,x,y); CREATE TABLE edges(a,b,m,foot,car); CREATE TABLE tiles(z,x,y,data);"
     )
+    con.execute("CREATE TABLE addresses(name,x,y)")
+    con.executemany("INSERT INTO addresses VALUES (?,?,?)", addresses)
     points = {}
     tiles = {}
     for a, b, foot, car, way in lines:
@@ -169,6 +182,16 @@ def route(d, start, end, mode):
         )
 
     a, b = snap(start), snap(end)
+    for input_point, node in ((start, a), (end, b)):
+        x, y = points[node]
+        if (
+            math.hypot(
+                (x - input_point[0]) * math.cos(math.radians(y)), y - input_point[1]
+            )
+            * 111195
+            > 400
+        ):
+            raise ValueError("Nessuna strada vicina / Too far from roads")
     queue = [(0, a)]
     dist = {a: 0}
     prev = {}
@@ -188,43 +211,3 @@ def route(d, start, end, mode):
                 prev[j] = i
                 heapq.heappush(queue, (cost + m, j))
     raise ValueError("Percorso non disponibile / No route")
-
-
-def planner(d, params):
-    import html
-
-    con = sqlite3.connect(d / "places.db")
-    places = con.execute("SELECT name,lon,lat FROM places ORDER BY name").fetchall()
-    con.close()
-
-    def select(field):
-        items = []
-        for i, (name, x, y) in enumerate(places):
-            selected = " selected" if str(i) == params.get(field, [""])[0] else ""
-            items.append(f'<option value="{i}"{selected}>{html.escape(name)}</option>')
-        return f'<select name="{field}">' + "".join(items) + "</select>"
-
-    mode = params.get("mode", ["foot"])[0]
-    result = ""
-    if "from" in params and "to" in params:
-        try:
-            a, b = [
-                tuple(map(float, places[int(params[k][0])][1:])) for k in ("from", "to")
-            ]
-            metres, path = route(d, a, b, mode)
-            x, y = zip(*path)
-            scale = 550 / max(0.00001, max(x) - min(x), max(y) - min(y))
-            line = " ".join(
-                f"{20 + (u - min(x)) * scale:.1f},{20 + (max(y) - v) * scale:.1f}"
-                for u, v in path
-            )
-            result = f'<p>{metres} m · ↑ N</p><svg viewBox="0 0 600 600"><polyline fill="none" stroke="#ffc35a" stroke-width="4" points="{line}"/></svg>'
-        except (IndexError, ValueError):
-            result = "Percorso non disponibile / No route"
-    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-    <style>body{{margin:auto;padding:20px;max-width:600px;font:18px system-ui;background:#0b1220;color:white}}select,button{{width:100%;padding:12px;margin-bottom:16px}}</style>
-    <h1>Itinerario / Route</h1>© OpenStreetMap contributors · ODbL
-    <p>Traccia indicativa fra nodi vicini. Mancano restrizioni di svolta e verifiche di accessibilità. Verifica sul posto.</p>
-    <form>Da / From {select("from")} A / To {select("to")}
-    <select name=mode><option value=foot>A piedi / Walk</option><option value=car {"selected" if mode == "car" else ""}>Auto / Car</option></select>
-    <button>Calcola / Calculate</button></form>{result}"""

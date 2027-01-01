@@ -33,3 +33,6 @@ Usa un supporto già exFAT con spazio per i dati, gli eseguibili e le copie di a
 Eseguibili non firmati: Windows SmartScreen e macOS Gatekeeper possono
 chiedere conferma al primo avvio. La firma digitale è un residuale
 dichiarato, non un paywall: Lanterna resta gratis e open source.
+
+## RC2
+Dal lettore locale apri Pacchetti per controllare, aggiornare o ripristinare le edizioni Kiwix. Per la prima installazione scegli Configura. Nel secondo passaggio seleziona una regione con percorsi, attendi la verifica e apri Percorsi dalla home. Sul telefono servito via HTTP scegli A e B toccando la mappa. Il pulsante GPS richiede un contesto sicuro. La mappa è indicativa, senza guida vocale o navigazione svolta per svolta.

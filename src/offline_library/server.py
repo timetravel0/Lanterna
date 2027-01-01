@@ -179,11 +179,23 @@ def make_server(
             elif parsed.path in ("/games/order", "/games/pairs"):
                 body = Path(__file__).with_name("games.html").read_bytes()
                 ctype = "text/html; charset=utf-8"
-            elif not lan and parsed.path == "/routes" and (dist / "roads.db").exists():
-                from .roads import planner
+            elif (
+                parsed.path in ("/routes", "/atlas", "/tile", "/path")
+                and (dist / "roads.db").exists()
+            ):
+                if parsed.path == "/routes":
+                    body = Path(__file__).with_name("map.html").read_bytes()
+                    ctype = "text/html; charset=utf-8"
+                else:
+                    from .atlas import query
 
-                body = planner(dist, params).encode()
-                ctype = "text/html; charset=utf-8"
+                    try:
+                        body = json.dumps(
+                            query(dist, parsed.path, params), separators=(",", ":")
+                        ).encode()
+                    except (ValueError, KeyError, IndexError, OverflowError):
+                        body = b'{"error":"Percorso non disponibile / No route"}'
+                    ctype = "application/json"
             elif parsed.path == "/packs":
                 if lan:
                     body = render_packs(dist).encode()
@@ -227,12 +239,12 @@ def make_server(
                     page = page.replace(
                         "</main>", '<a href="/setup">Configura / Setup</a></main>'
                     )
-                    if (dist / "roads.db").exists():
-                        page = page.replace(
-                            "</main>",
-                            '<p><a href="/routes">Percorsi / Routes · © OpenStreetMap contributors</a></p></main>',
-                        )
-                else:
+                if (dist / "roads.db").exists():
+                    page = page.replace(
+                        "</main>",
+                        '<p><a href="/routes">Percorsi / Routes · © OpenStreetMap contributors</a></p></main>',
+                    )
+                if lan:
                     page = (
                         page.replace(
                             "<form>",
@@ -243,7 +255,13 @@ def make_server(
                             'href="/map.svg"', f'href="/map.svg?code={pairing_code}"'
                         )
                     )
-                    for link in ("/games/order", "/games/pairs", "?kids=1", "?"):
+                    for link in (
+                        "/routes",
+                        "/games/order",
+                        "/games/pairs",
+                        "?kids=1",
+                        "?",
+                    ):
                         page = page.replace(
                             f'href="{link}"',
                             f'href="{link}'

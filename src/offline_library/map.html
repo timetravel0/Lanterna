@@ -1,0 +1,170 @@
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Lanterna · Mappa offline</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1220;color:#f4f6fb;font:16px system-ui;margin:auto;max-width:1140px;padding:14px}
+header,nav,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+header{justify-content:space-between}a{color:#ffce71}input,button,select{font:inherit;color:inherit;background:#192942;border:1px solid #435775;border-radius:10px;padding:10px;min-height:44px}
+button,select{cursor:pointer}input{flex:1;min-width:0;width:100%}label{flex:1;min-width:210px;display:flex;gap:9px;align-items:center}
+main{position:relative;border-radius:16px;overflow:hidden;background:#112337}
+canvas{display:block;width:100%;height:clamp(340px,57vh,680px);touch-action:none;cursor:crosshair}
+aside{position:absolute;top:12px;right:12px;display:grid;gap:6px}aside button{font-weight:bold;font-size:18px}
+small{position:absolute;bottom:0;background:#0b1220eb;padding:6px;font-size:12px}
+#go{color:#111c2e;background:#ffca67;font-weight:700}footer,p{font-size:14px;color:#b9c7dc}output{display:block;margin:10px 0;color:#ffce71}
+</style>
+<header><a id=home href="/">← Lanterna</a><strong>Mappa offline · ↑ N</strong></header>
+<section><label>A <input id=a list=places placeholder="Da · luogo o indirizzo"></label><label>B <input id=b list=places placeholder="A · luogo o indirizzo"></label><datalist id=places></datalist></section>
+<nav><select id=mode aria-label=Profilo><option value=foot>A piedi</option><option value=car>Auto</option></select><button id=go>Calcola</button><button id=gps>GPS</button><button id=gpx disabled>GPX</button></nav>
+<output id=msg aria-live=polite>Caricamento…</output>
+<main><canvas aria-label="Mappa stradale. Seleziona partenza e arrivo anche dai campi A e B."></canvas>
+<aside><button id=plus aria-label=Ingrandisci>+</button><button id=minus aria-label=Riduci>−</button><button id=fit aria-label="Mostra regione">⤢</button></aside>
+<small>© OpenStreetMap contributors · ODbL 1.0</small></main>
+<nav><button id=save>☆ Salva B</button><select id=fav aria-label=Preferiti><option value="">Preferiti</option></select><button id=clear>Azzera</button></nav>
+<p>Traccia indicativa tra nodi vicini. Le svolte vietate, i lavori e gli accessi temporanei possono mancare. Controlla sempre la segnaletica.</p>
+<footer><a href=https://worlds.hiddenbytes.dev>HiddenBytes</a> · Le preferenze restano nel browser.</footer>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const code=new URLSearchParams(location.search).get('code')
+if(code)$('home').href='/?code='+encodeURIComponent(code)
+async function api(name,args={}){
+ const r=await fetch('/'+name+'?'+new URLSearchParams(args),{headers:code?{'X-Lanterna-Code':code}:{}})
+ if(!r.ok)throw Error('Accesso non disponibile')
+ const data=await r.json()
+ if(data.error)throw Error(data.error)
+ return data
+}
+const rad=Math.PI/180
+function xy([lon,lat]){return [(lon+180)/360*4096,(1-Math.asinh(Math.tan(lat*rad))/Math.PI)*2048]}
+function geo([x,y]){return [x*360/4096-180,Math.atan(Math.sinh(Math.PI*(1-y/2048)))/rad]}
+let center,scale,atlas,w,h,track=[],active='a',request=0,box
+const layers=[],index=new Map(),pins={a:null,b:null}
+const screen=([x,y])=>[(x-center[0])*scale+w/2,(y-center[1])*scale+h/2]
+function resize(){
+ w=canvas.clientWidth;h=canvas.clientHeight
+ const ratio=Math.min(devicePixelRatio,2)
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
+ draw()
+}
+function fit(points){
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+ const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
+ center=[(l+r)/2,(t+b)/2]
+ scale=Math.min(60000,(w-65)/Math.max(.0001,r-l),(h-80)/Math.max(.0001,b-t))
+ draw()
+}
+function draw(){
+ if(!center)return
+ ctx.clearRect(0,0,w,h)
+ for(const [x,y,paths] of layers){
+  const [left,top]=screen([x,y])
+  if(left>w||top>h||left+scale<0||top+scale<0)continue
+  ctx.save();ctx.translate(left,top);ctx.scale(scale/4096,scale/4096)
+  paths.forEach((path,i)=>{
+   ctx.strokeStyle=i?'#849bad':'#486577'
+   ctx.lineWidth=(i?1.8:1)*4096/scale;ctx.stroke(path)
+  })
+  ctx.restore()
+ }
+ ctx.font='12px system-ui'
+ const used=new Set()
+ for(const [name,x,y] of atlas.places){
+  const [u,v]=screen(xy([x,y]))
+  if(u<0||v<0||u>w||v>h)continue
+  const cell=Math.floor(u/125)+':'+Math.floor(v/37)
+  if(used.has(cell))continue
+  used.add(cell);ctx.fillStyle='#79dcca';ctx.fillRect(u-2,v-2,5,5)
+  if(scale>1300){ctx.lineWidth=3;ctx.strokeStyle='#0b1220';ctx.strokeText(name,u+6,v,112);ctx.fillStyle='white';ctx.fillText(name,u+6,v,112)}
+ }
+ if(track.length){
+  ctx.beginPath();track.forEach(p=>ctx.lineTo(...screen(xy(p))))
+  ctx.strokeStyle='#ffbf4c';ctx.lineWidth=5;ctx.stroke()
+ }
+ for(const k of ['a','b'])if(pins[k]){
+  const [x,y]=screen(xy(pins[k]))
+  ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fillStyle=k==='a'?'#79dcca':'#ffca67';ctx.fill()
+  ctx.fillStyle='#101826';ctx.fillText(k.toUpperCase(),x-4,y+4)
+ }
+}
+function invalidate(){request++;track=[];$('gpx').disabled=true;$('msg').textContent='Seleziona A e B, poi Calcola.';draw()}
+function set(k,p,name){
+ pins[k]=p;$(k).value=name||p.map(x=>x.toFixed(5)).reverse().join(', ')
+ active=k==='a'?'b':'a';invalidate()
+}
+for(const k of ['a','b']){
+ $(k).onfocus=()=>active=k
+ $(k).oninput=()=>{pins[k]=null;invalidate();const p=index.get($(k).value);if(p)set(k,p,$(k).value)}
+}
+$('mode').onchange=invalidate
+$('go').onclick=async()=>{
+ if(!pins.a||!pins.b){$('msg').textContent='Scegli due punti sulla mappa o due voci suggerite.';return}
+ invalidate();const id=request
+ $('msg').textContent='Calcolo locale…'
+ try{
+  const [x,y]=pins.a,[u,v]=pins.b
+  const r=await api('path',{x,y,u,v,mode:$('mode').value})
+  if(id!==request)return
+  track=r.points;fit([...track,pins.a,pins.b].map(xy))
+  $('msg').textContent=r.distance+' m · '+track.length+' punti · percorso indicativo'
+  $('gpx').disabled=track.length<2
+ }catch(e){if(id===request)$('msg').textContent=e.message}
+}
+$('gpx').onclick=()=>{
+ const xml='<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Lanterna"><metadata><desc>© OpenStreetMap contributors · ODbL</desc></metadata><trk><trkseg>'+track.map(([lon,lat])=>'<trkpt lat="'+lat+'" lon="'+lon+'"/>').join('')+'</trkseg></trk></gpx>'
+ const link=document.createElement('a');link.download='Lanterna.gpx';link.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+function zoom(f){if(center){scale=Math.max(120,Math.min(60000,scale*f));draw()}}
+$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6)
+$('fit').onclick=()=>box&&fit(box)
+canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8)}
+let drag
+canvas.onpointerdown=e=>{if(!center||!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...center]}
+canvas.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ center=[drag[2]-(e.clientX-drag[0])/scale,drag[3]-(e.clientY-drag[1])/scale];draw()
+}
+canvas.onpointercancel=()=>drag=null
+canvas.onpointerup=e=>{
+ if(!drag||!e.isPrimary)return
+ if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5)
+ set(active,geo([center[0]+(e.offsetX-w/2)/scale,center[1]+(e.offsetY-h/2)/scale]))
+ drag=null
+}
+$('clear').onclick=()=>{pins.a=pins.b=null;$('a').value=$('b').value='';active='a';invalidate();if(box)fit(box)}
+$('gps').onclick=()=>{
+ if(!isSecureContext||!navigator.geolocation){$('msg').textContent='GPS richiede localhost o HTTPS. Scegli A sulla mappa.';return}
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+ const p=[c.longitude,c.latitude],[s,w,n,e]=atlas.bbox
+ if(p[0]<w||p[0]>e||p[1]<s||p[1]>n){$('msg').textContent='Posizione fuori regione';return}
+ set('a',p,'GPS');center=xy(p);draw()
+ },()=>$('msg').textContent='Posizione non disponibile',{timeout:8000})
+}
+async function init(){
+ atlas=await api('atlas')
+ const [s,west,n,east]=atlas.bbox
+ box=[xy([west,s]),xy([east,n])]
+ resize();fit(box);window.onresize=resize
+ const storage='lanterna:'+atlas.bbox.join(',')
+ let saved={}
+ try{saved=JSON.parse(localStorage.getItem(storage)||'{}')}catch{}
+ for(const name of Object.keys(saved))$('fav').add(new Option(name,name))
+ $('save').onclick=()=>{
+  if(!pins.b)return
+  const name=$('b').value
+  if(!Object.hasOwn(saved,name))$('fav').add(new Option(name,name))
+  saved[name]=pins.b
+  try{localStorage.setItem(storage,JSON.stringify(saved));$('msg').textContent='Destinazione salvata'}catch{$('msg').textContent='Memoria locale non disponibile'}
+ }
+ $('fav').onchange=()=>{const name=$('fav').value;if(name)set('b',saved[name],name)}
+ for(const [name,x,y,kind] of [...atlas.places,...atlas.addresses]){
+  let label=kind?name+' · '+kind:name
+  if(index.has(label))label+=' · '+y.toFixed(5)+', '+x.toFixed(5)
+  index.set(label,[x,y]);$('places').append(new Option(label,label))
+ }
+ for(const [x,y] of atlas.tiles){
+  const paths=[new Path2D(),new Path2D()]
+  for(const [i,u,v,a,b] of await api('tile',{x,y})){paths[i].moveTo(u,v);paths[i].lineTo(a,b)}
+  layers.push([x,y,paths]);draw()
+ }
+ if(!pins.a&&!pins.b)$('msg').textContent='Tocca due punti sulla mappa o cerca nei campi A e B.'
+}
+init().catch(e=>$('msg').textContent=e.message)
+</script></html>
