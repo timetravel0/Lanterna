@@ -57,7 +57,9 @@ def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[di
     core = search_sqlite(db, query, limit)
     seen = {r["id"] for r in core}
     zim = []
-    zim_files = [dist / "sample.zim"] + sorted((dist / "packs").glob("*.zim")) if (dist / "packs").exists() else [dist / "sample.zim"]
+    from .pack_manager import list_packs
+    zim_files = [dist/'sample.zim'] + [dist/'packs'/e['file'] for e in list_packs(dist).values()
+                                       if e.get('enabled') and e['file'].endswith('.zim')]
     for zf in zim_files:
         if zf.exists():
             try:

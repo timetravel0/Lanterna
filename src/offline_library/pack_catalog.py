@@ -118,19 +118,20 @@ def download_pack(dist: Path, key: str) -> dict:
     url = f"{BASE}/{info['category']}/{filename}"
     dest_dir = dist / "packs"; dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / filename
-    if not dest.exists():
-        req = urllib.request.Request(url, headers=UA)
-        tmp = dest.with_suffix(".zim.part")
-        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
-            while chunk := r.read(1 << 20):
+    with urllib.request.urlopen(urllib.request.Request(url+'.sha256',headers=UA),timeout=45) as r:
+        digest, remote = r.read(1024).decode().split()
+    if remote.lstrip('*')!=filename or not re.fullmatch('[a-fA-F0-9]{64}',digest):
+        raise ValueError('Kiwix checksum')
+    from .updates import activate
+    if dest.exists() and pm.sha256(dest)==digest:
+        return activate(dist,key,dest,digest,url,info)
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=dest_dir) as tmp:
+        stage=Path(tmp)/filename
+        with urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=120) as r, stage.open('wb') as f:
+            while chunk:=r.read(1<<20):
                 f.write(chunk)
-        tmp.rename(dest)
-    manifest = {"license_code": info["license"],
-                "packs": [{"file": filename, "sha256": pm.sha256(dest)}]}
-    entry = pm.install_pack(dist, dest, manifest, key)
-    entry.update({"title": info["title"], "source_url": url, "filename": filename})
-    reg = pm._registry(dist); reg["packs"][key] = entry; pm._save(dist, reg)
-    return entry
+        return activate(dist,key,stage,digest,url,info)
 
 def core_total_bytes(dist: Path) -> int:
     total = 0

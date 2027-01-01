@@ -15,7 +15,10 @@ def _registry(dist: Path) -> dict:
 
 def _save(dist: Path, reg: dict) -> None:
     dist.mkdir(parents=True, exist_ok=True)
-    (dist / "registry.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False))
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=dist,mode='w',encoding='utf8',delete=False) as f:
+        json.dump(reg,f,indent=2)
+    Path(f.name).replace(dist/'registry.json')
 
 def sha256(path: Path) -> str:
     with path.open("rb") as f:
@@ -27,7 +30,7 @@ def install_pack(dist: Path, pack_file: Path, manifest: dict, name: str) -> dict
         if entry.get("file") == pack_file.name:
             expected = entry.get("sha256")
     actual = sha256(pack_file)
-    if expected and expected != actual:
+    if expected != actual:
         raise ValueError(f"Checksum non valido per {pack_file.name}: pack rifiutato")
     dest_dir = dist / "packs"; dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / pack_file.name
