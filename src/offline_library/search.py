@@ -53,7 +53,8 @@ def search_zim(zim: Path, query: str, limit: int = 10) -> list[dict]:
     return results
 
 def search_all(dist: Path, query: str, limit: int = 10) -> list[dict]:
-    core = search_sqlite(dist / "core-sample.db", query, limit)
+    db = dist / "core.db" if (dist / "core.db").exists() else dist / "core-sample.db"
+    core = search_sqlite(db, query, limit)
     seen = {r["id"] for r in core}
-    zim = [r for r in search_zim(dist / "sample.zim", query, limit) if r["id"] not in seen]
+    zim = [r for r in search_zim(dist / "sample.zim", query, limit) if r["id"] not in seen] if (dist / "sample.zim").exists() else []
     return (core + zim)[:limit]

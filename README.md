@@ -16,9 +16,11 @@ map and family games — no account, no subscription, nothing for sale.
 
 ## Stato / Status
 
-- **Mockup interattivo v0.2.0** in `mockup/index.html`
-- **Spike v0.1.0** provato: pack curato SQLite FTS5 + pack ZIM via libzim,
-  ricerca unica, gate 12/12 domande IT/EN, test 3/3
+- **MVP Core v0.3.0**: 132 documenti — 36 guide originali IT/EN, 44 voci
+  Wikipedia IT, 28 Simple English, 24 Q&A Cooking Stack Exchange con
+  attribuzioni; pack Core 316 KB, gate **50/50 domande** nei primi 3
+- **Mockup interattivo v0.2.0** approvato, in `mockup/index.html`
+- **Spike v0.1.0** provato: pack curato SQLite FTS5 + pack ZIM via libzim
 - Requisiti, audit fonti e report spike in `docs/`
 - Nome di lavoro: verifica marchio/dominio prima del lancio pubblico
 - Prossimo: MVP Core con selezione reale piccola + mappa una regione
@@ -27,7 +29,8 @@ map and family games — no account, no subscription, nothing for sale.
 
 | Modulo | Responsabilità |
 |---|---|
-| `src/offline_library/content.py` | documenti con fonte/licenza/data |
+| `src/offline_library/content.py` + `guides.py` | guide originali IT/EN con fonte/licenza/data |
+| `src/offline_library/pipeline.py` | selezione reale da API ufficiali con attribuzioni e cache |
 | `src/offline_library/pack_builder.py` | build pack SQLite + ZIM + manifesto |
 | `src/offline_library/search.py` | ricerca unica Core + ZIM (libzim) |
 | `src/offline_library/server.py` | reader locale, badge, splash HiddenBytes |
@@ -39,11 +42,11 @@ grandi (Wikipedia completa, DIY completo) come pack opzionali gratuiti.
 Zero contenuti con licenza NonCommercial nei pack ufficiali; ogni pack
 dichiara fonte, licenza, data e checksum.
 
-## Prova lo spike / Try the spike
+## Prova l'MVP / Try the MVP
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install libzim
-.venv/bin/python tools/build_sample.py
+.venv/bin/python tools/build_core.py
 .venv/bin/python tools/run_gate.py
 ```
 

@@ -13,13 +13,14 @@ from .content import DOCUMENTS
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def build_sqlite(out: Path) -> None:
+def build_sqlite(out: Path, documents=None) -> None:
+    documents = DOCUMENTS if documents is None else documents
     if out.exists():
         out.unlink()
     con = sqlite3.connect(out)
     con.execute("CREATE VIRTUAL TABLE docs USING fts5(id, title, lang, area, kind, body, source, license, date)")
     con.executemany("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?,?)",
-                    [(d.id, d.title, d.lang, d.area, d.kind, d.body, d.source, d.license, d.date) for d in DOCUMENTS])
+                    [(d.id, d.title, d.lang, d.area, d.kind, d.body, d.source, d.license, d.date) for d in documents])
     con.commit(); con.close()
 
 def build_zim(out: Path) -> None:
@@ -47,18 +48,19 @@ def build_zim(out: Path) -> None:
         for doc in DOCUMENTS:
             c.add_item(DocItem(doc))
 
-def build_all(dist: Path) -> dict:
+def build_all(dist: Path, documents=None, core_name: str = 'core-sample.db') -> dict:
+    documents = DOCUMENTS if documents is None else documents
     dist.mkdir(parents=True, exist_ok=True)
-    db, zim = dist / "core-sample.db", dist / "sample.zim"
-    build_sqlite(db); build_zim(zim)
+    db, zim = dist / core_name, dist / "sample.zim"
+    build_sqlite(db, documents); build_zim(zim)
     manifest = {
         "version": __version__, "license_code": "GPL-3.0-or-later",
-        "documents": len(DOCUMENTS),
+        "documents": len(documents),
         "packs": [
             {"file": db.name, "bytes": db.stat().st_size, "sha256": _sha256(db), "kind": "curated-core-sqlite-fts5"},
             {"file": zim.name, "bytes": zim.stat().st_size, "sha256": _sha256(zim), "kind": "zim-libzim"},
         ],
-        "sources": sorted({f"{d.source} | {d.license}" for d in DOCUMENTS}),
+        "sources": sorted({f"{d.source} | {d.license}" for d in documents}),
         "nc_content": False,
     }
     (dist / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
