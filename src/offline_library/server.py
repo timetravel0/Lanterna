@@ -9,7 +9,7 @@ Residual: HTTPS on LAN and native app shell come later.
 """
 
 import html, json, secrets, socket
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
@@ -108,7 +108,7 @@ def lan_ip() -> str:
 
 def make_server(
     dist: Path, port: int = 8765, lan: bool = False, pairing_code: str | None = None
-) -> HTTPServer:
+) -> ThreadingHTTPServer:
     host = "0.0.0.0" if lan else "127.0.0.1"
     setup = Setup(dist)
 
@@ -304,7 +304,7 @@ def make_server(
         def log_message(self, *args):
             pass
 
-    return HTTPServer((host, port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
 
 
 def serve(

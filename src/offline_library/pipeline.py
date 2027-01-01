@@ -129,10 +129,10 @@ def fetch_real_selection(cache: Path | None = None) -> list[Document]:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cached = []
         if cache.exists():
-            cached = json.loads(cache.read_text())
+            cached = json.loads(cache.read_text(encoding="utf8"))
         by_id = {d["id"]: d for d in cached}
         by_id.update({d.id: asdict(d) for d in docs})
-        cache.write_text(json.dumps(list(by_id.values()), ensure_ascii=False, indent=1))
+        cache.write_text(json.dumps(list(by_id.values()), ensure_ascii=False, indent=1), encoding="utf8")
         docs = [Document(**d) for d in by_id.values()]
     if errors:
         print("Avvisi pipeline (uso cache se presente):", errors)

@@ -65,3 +65,6 @@ I titoli ZIM aprono /read. Il lettore segue redirect e link interni, mantiene il
 
 ## M11 · ricerca federata
 Ricerca lessicale, espansione IT/EN e punteggio condiviso tra Core, archivi, luoghi e documenti locali. Il profilo scuola ora include le categorie bilingui. Nella regione alpina sia farmacia sia pharmacy mostrano sei luoghi. Gate originale 50/50. tools/audit_queries.py ripete le dieci riformulazioni della RC2, da 6/10 a 10/10 tra i primi tre. Le domande hanno guidato la taratura, non costituiscono un test indipendente. Non è ricerca semantica con embedding. Restano da misurare precisione su domande nuove e tempi con tutti gli archivi attivi.
+
+## M12 · distribuzione RC3
+Server concorrente. tools/smoke.py copia solo il binario in una cartella vuota con spazi nel nome, prepara il Core dal servizio locale, controlla cinque richieste simultanee, pagina pacchetti e lettura ZIM e ripete dopo il riavvio. Passato su Linux. CI configurata per eseguire lo stesso test e produrre ZIP, sorgenti e SHA-256. Codifica UTF-8 esplicita nei manifesti e nella cache. Nessuna build Windows/macOS certificata finché non risultano esecuzioni verificabili.

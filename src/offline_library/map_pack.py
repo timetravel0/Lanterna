@@ -66,7 +66,7 @@ def build_map_pack(
     con.commit()
     con.close()
     svg = render_svg(region, bbox, places)
-    (dist / "map.svg").write_text(svg)
+    (dist / "map.svg").write_text(svg,encoding="utf-8")
     manifest = {
         "date": datetime.date.today().isoformat(),
         "source": "https://overpass-api.de/api/interpreter",
@@ -84,7 +84,7 @@ def build_map_pack(
         },
     }
     (dist / "map-manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False)
+        json.dumps(manifest, indent=2, ensure_ascii=False),encoding="utf-8"
     )
     if not keep_roads:
         (dist / "roads.db").unlink(missing_ok=True)

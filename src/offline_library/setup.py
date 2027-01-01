@@ -15,7 +15,7 @@ from . import __version__
 
 def ready(d):
     try:
-        manifest = json.loads((d / "manifest.json").read_text())
+        manifest = json.loads((d / "manifest.json").read_text(encoding="utf8"))
         return any(
             p["file"] == "core.db" and p["sha256"] == sha256(d / "core.db")
             for p in manifest["packs"]

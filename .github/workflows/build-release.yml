@@ -22,9 +22,9 @@ jobs:
       - run: python -m pytest -q
       - run: python tools/bundle.py
       - run: python tools/smoke.py
+      - run: python tools/package_release.py
       - uses: actions/upload-artifact@v4
         with:
           name: lanterna-${{ matrix.os }}
-          path: |
-            release/lanterna
-            release/lanterna.exe
+          if-no-files-found: error
+          path: release/Lanterna-*.zip*

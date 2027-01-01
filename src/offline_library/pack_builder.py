@@ -104,6 +104,6 @@ def build_all(dist: Path, documents=None, core_name: str = "core-sample.db") -> 
         "nc_content": False,
     }
     (dist / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False)
+        json.dumps(manifest, indent=2, ensure_ascii=False),encoding="utf-8"
     )
     return manifest

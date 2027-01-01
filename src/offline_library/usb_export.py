@@ -102,9 +102,9 @@ def export_usb(repo: Path, dist: Path, dest: Path, include_vault: bool = False) 
         _copy(dist / "vault.db", out_dist / "vault.db")
     (target / "AVVIA-Lanterna.bat").write_text(START_WINDOWS)
     start = target / "avvia-lanterna.sh"
-    start.write_text(START_POSIX)
+    start.write_text(START_POSIX,encoding="utf8",newline="\n")
     start.chmod(0o755)
-    (target / "LEGGIMI-USB.md").write_text(README_USB)
+    (target / "LEGGIMI-USB.md").write_text(README_USB,encoding="utf8")
     files = []
     for f in sorted(target.rglob("*")):
         if f.is_file() and f.name != "usb-manifest.json":

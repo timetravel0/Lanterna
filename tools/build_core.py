@@ -14,7 +14,7 @@ from offline_library.setup import install_core
 
 dist = Path(__file__).parents[1] / "dist"
 install_core(dist, online=True)
-manifest = json.loads((dist / "manifest.json").read_text())
+manifest = json.loads((dist / "manifest.json").read_text(encoding="utf8"))
 print(
     json.dumps(
         {k: manifest[k] for k in ("version", "documents", "packs", "nc_content")},
