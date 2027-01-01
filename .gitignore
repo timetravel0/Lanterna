@@ -5,3 +5,4 @@ dist/
 *.db
 *.zim
 vault/
+release/
