@@ -129,6 +129,13 @@ class Setup:
                 attempt("Vault", lambda: index_vault(d / "vault", d))
             if c.get("online"):
                 attempt("Wikipedia / Stack Exchange", lambda: install_core(d, True))
+                if (d / "semantic" / "enabled").exists():
+                    from .semantic import build
+
+                    attempt(
+                        "MiniLM",
+                        lambda: build(d, lambda task: self.state.update(task=task)),
+                    )
             if c.get("roads"):
                 from .roads import region
 

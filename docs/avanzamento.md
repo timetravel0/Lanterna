@@ -73,3 +73,18 @@ Server concorrente. tools/smoke.py copia solo il binario in una cartella vuota c
 Catalogo JSON validato per 12 pack, quattro preset e due regioni. Sul binario Linux verificato un catalogo alternativo a 390 px e la ricerca dalla cartella vuota. Con dati reali il primo risultato bread apre la voce e il link General Australian. Pacchetti attivabili, disattivabili e rimovibili localmente, oltre a verifica, aggiornamento e rollback. 25 test automatici superati. Le edizioni precedenti possono rimanere sul disco dopo la rimozione.
 
 Dopo la taratura, tools/check_paraphrases.py ha misurato 6/10 nei primi tre su dieci nuove domande. Mancati irrigazione in assenza, scarico lento, blackout e fotosintesi in inglese. Campione piccolo, non una stima della precisione generale. Non sono state apportate modifiche ai pesi dopo la prova. La verifica su 1000 domande e il collaudo hardware restano aperti.
+
+## M18 anticipata · 1.0.0-rc4 · 2 gennaio 2027
+MiniLM multilingue ONNX quantizzato, 384 dimensioni, media dei token escluso padding e normalizzazione. Si indicizzano titolo e inizio del testo del Core, entro 128 token. I primi otto candidati semantici con similarità di almeno 0,32 partecipano alla fusione dei ranghi. ZIM, mappe e vault mantengono la ricerca lessicale. Il profilo Scuola usa il suo filtro separato. Nessun modello generativo. M14–M17 rimangono aperte.
+
+Linux x86_64, Core ampliato 223 documenti. Modello e tokenizer 127535388 byte, indice 344818 byte. Preparazione con file già scaricati 4,72 s. tools/semantic_benchmark.py blocca le connessioni Python e misura le stesse domande su entrambi i motori. Conteggi del documento atteso, non valutazioni sulla correttezza dei contenuti.
+
+| Serie | Lessicale primo / primi tre | Ibrida primo / primi tre |
+|---|---:|---:|
+| Audit RC2, 10 | 8 / 10 | 7 / 10 |
+| Riformulazioni RC3, 10 | 6 / 6 | 7 / 8 |
+| Nuove IT/EN, 20 | 5 / 10 | 9 / 16 |
+
+Sulle nuove domande mediana a caldo 4,0 ms lessicale e 7,8 ms ibrida. Prima query ibrida nella serie di audit circa 632 ms. Test storico 50/50 con modello attivo. Il campione è piccolo, costruito sul contenuto disponibile. Il miglioramento non è uniforme. Mancano il benchmark esteso, il test ARM e la misura su macchine con poca RAM.
+
+Collaudo finale Linux. 28 test superati. Binario in cartella pulita con riavvio e cinque client simultanei. Dal browser a 390 px scaricati entrambi i file da zero su un Core già pronto, creato l'indice, eseguita una ricerca e ripristinata la modalità leggera. Corretto il packaging di una risorsa TLS richiesta da questa distribuzione Python. Copia USB simulata con modello attivo verificata, 90 file integri, 243422929 byte prima delle ultime note di collaudo. Nessun peso o dato scaricato nella release.

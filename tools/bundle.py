@@ -3,11 +3,24 @@
 import PyInstaller.__main__
 from pathlib import Path
 import os
+import ssl
+
+# Some Python distributions load an extra certificate distrust list beside ssl.py.
+# Preserve their TLS policy in frozen applications.
+distrust = Path(ssl.__file__).with_name("codex-rejected-cas.pem")
+tls_data = (
+    ["--add-data", str(distrust) + os.pathsep + "."] if distrust.is_file() else []
+)
 
 os.chdir(Path(__file__).resolve().parents[1])
 PyInstaller.__main__.run(
     [
         "--onefile",
+        *tls_data,
+        "--collect-binaries",
+        "onnxruntime",
+        "--copy-metadata",
+        "tokenizers",
         "--noconfirm",
         "--name",
         "lanterna",

@@ -6,6 +6,10 @@ from .updates import rollback, check
 
 
 def execute(d, action, key, report):
+    if action in ("semantic-install", "semantic-disable"):
+        from .semantic import install, disable
+
+        return install(d, report) if action == "semantic-install" else disable(d)
     if action == "check":
         return check(d)
     packs = list_packs(d)
@@ -42,6 +46,8 @@ def page(d):
     from pathlib import Path
     import html, shutil
 
+    from .semantic import status
+
     rows = []
     for key, p in list_packs(d).items():
         if key not in CATALOG:
@@ -66,6 +72,7 @@ def page(d):
         Path(__file__)
         .with_name("maintenance.html")
         .read_text(encoding="utf8")
+        .replace("SEMANTIC_STATUS", status(d))
         .replace("ROWS", "".join(rows))
         .replace("FREE_MB", str(shutil.disk_usage(d).free // 1000000))
     )

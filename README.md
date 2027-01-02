@@ -14,7 +14,9 @@ bilingual Italian/English, built for home and family: one search for
 practical guides, basic health, cooking, school, dictionary, your local
 map and family games — no account, no subscription, nothing for sale.
 
-## 1.0.0-rc3 · collaudo aperto
+## 1.0.0-rc4 · collaudo aperto
+
+La ricerca lessicale resta predefinita. Per la ricerca ibrida apri Pacchetti e seleziona Attiva o ricostruisci. Il modello facoltativo richiede circa 128 MB e viene eseguito localmente sul Core.
 
 [Primo avvio e USB](docs/installazione.md) · [Misure e residuali](docs/avanzamento.md) · [Build](docs/bundle.md)
 

@@ -79,6 +79,10 @@ def download_pack(dist: Path, key: str, progress=None) -> dict:
 
 def core_total_bytes(dist: Path) -> int:
     total = 0
+    if (dist / "semantic" / "enabled").exists():
+        total += sum(
+            f.stat().st_size for f in (dist / "semantic").iterdir() if f.is_file()
+        )
     for name in ("core.db", "places.db", "roads.db", "map.svg"):
         f = dist / name
         if f.exists():

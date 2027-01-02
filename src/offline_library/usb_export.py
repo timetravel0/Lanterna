@@ -76,6 +76,18 @@ def export_usb(repo: Path, dist: Path, dest: Path, include_vault: bool = False) 
     ):
         if (dist / name).exists():
             _copy(dist / name, out_dist / name)
+    if (dist / "semantic" / "enabled").exists():
+        from .semantic import FILES, verify
+
+        folder = dist / "semantic"
+        verify(folder)
+        meta = json.loads((folder / "manifest.json").read_text())
+        if meta["index"] != sha256(folder / "index.npz") or meta["core"] != sha256(
+            dist / "core.db"
+        ):
+            raise ValueError("Ricostruire indice MiniLM prima di esportare")
+        for name in (*FILES, "manifest.json", "enabled", "index.npz"):
+            _copy(folder / name, out_dist / "semantic" / name)
     if (dist / "settings.json").exists():
         prefs = json.loads((dist / "settings.json").read_text())
         (out_dist / "settings.json").write_text(
@@ -102,9 +114,9 @@ def export_usb(repo: Path, dist: Path, dest: Path, include_vault: bool = False) 
         _copy(dist / "vault.db", out_dist / "vault.db")
     (target / "AVVIA-Lanterna.bat").write_text(START_WINDOWS)
     start = target / "avvia-lanterna.sh"
-    start.write_text(START_POSIX,encoding="utf8",newline="\n")
+    start.write_text(START_POSIX, encoding="utf8", newline="\n")
     start.chmod(0o755)
-    (target / "LEGGIMI-USB.md").write_text(README_USB,encoding="utf8")
+    (target / "LEGGIMI-USB.md").write_text(README_USB, encoding="utf8")
     files = []
     for f in sorted(target.rglob("*")):
         if f.is_file() and f.name != "usb-manifest.json":

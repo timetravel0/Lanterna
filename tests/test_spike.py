@@ -20,5 +20,5 @@ def test_unified_search_and_zim():
 
 def test_render_badge_splash_no_external_assets():
     page = render(DIST, "pane senza forno")
-    assert "v1.0.0-rc3" in page and "worlds.hiddenbytes.dev" in page
+    assert "v1.0.0-rc4" in page and "worlds.hiddenbytes.dev" in page
     assert "http://" not in page.replace("https://worlds.hiddenbytes.dev", "")

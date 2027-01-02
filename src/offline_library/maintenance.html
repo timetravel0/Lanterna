@@ -5,6 +5,11 @@
 <a href="/setup">Aggiungi o riprendi / Add or resume</a><p>
 <button onclick="run('verify')">Verifica SHA-256</button>
 <button onclick="run('check')">Controlla online / Check updates</button>
+<article><strong>Ricerca / Search · SEMANTIC_STATUS</strong>
+<p>MiniLM · Apache 2.0 · ~128 MB. Solo Core, calcolo sul computer. / Core only, runs locally.</p>
+<button onclick="run('semantic-install')">Attiva o ricostruisci / Enable or rebuild</button>
+<button onclick="run('semantic-disable')">Modalità leggera / Lexical only</button>
+<small>La disattivazione conserva i file per il riuso offline. / Files stay on disk.</small></article>
 <pre role=status></pre>ROWS
 <footer><a href="https://worlds.hiddenbytes.dev">HiddenBytes</a></footer>
 <script>
@@ -18,7 +23,7 @@ async function run(action,key){
  for(;;){
  const s=await (await fetch('/progress')).json()
  out.textContent=s.busy?s.task:s.errors.length?s.errors.join('\n'):JSON.stringify(s.result,null,2)
- if(!s.busy){if(!s.errors.length&&key)location.reload();break}
+ if(!s.busy){if(!s.errors.length&&(key||action.startsWith('semantic-')))location.reload();break}
  await new Promise(resolve=>setTimeout(resolve,500))
  }
  }catch(e){out.textContent=e.message}finally{busy(false)}

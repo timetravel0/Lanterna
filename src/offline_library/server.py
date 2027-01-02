@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from . import __version__
 from .setup import Setup
+from .semantic import status as search_status
 from .reader import read, link
 from .reading import diagram, CONTROLS
 from .search import search_all
@@ -21,7 +22,7 @@ from .pack_catalog import PRESETS, catalog_status, estimate_mb
 
 
 def render(dist: Path, query: str = "", private=True, kids=False, code=None) -> str:
-    results = search_all(dist, query, private=private) if query else []
+    results = search_all(dist, query, private=private) if query and not kids else []
     if kids:
         from .guides import GUIDES
         from .content import DOCUMENTS
@@ -66,6 +67,7 @@ article{{background:#16213a;border-radius:14px;padding:16px;margin:14px 0}}small
 footer{{text-align:center;padding:28px}}a{{color:#93c5fd}}</style></head><body><main>
 <p class="badge">LANTERNA v{__version__} · gratis · open source GPL-3.0</p>
 <h1>Lanterna · la biblioteca di casa</h1>
+<small>Ricerca / Search · {search_status(dist)}</small>
 {CONTROLS}<form><input name="q" value="{html.escape(query)}" placeholder="Una domanda, Wi-Fi spento…" autofocus></form>
 {items}</main>
 <footer><strong>HiddenBytes</strong><br><a href="https://worlds.hiddenbytes.dev">worlds.hiddenbytes.dev</a></footer>

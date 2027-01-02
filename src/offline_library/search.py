@@ -52,7 +52,9 @@ def search_zim(zim: Path, query: str, limit: int = 10) -> list[dict]:
     return results
 
 
-def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[dict]:
+def search_all(
+    dist: Path, query: str, limit: int = 10, private=True, semantic=True
+) -> list[dict]:
     db = dist / "core.db" if (dist / "core.db").exists() else dist / "core-sample.db"
     depth = max(20, limit)
     core = search_sqlite(db, query, depth) if db.exists() else []
@@ -106,4 +108,9 @@ def search_all(dist: Path, query: str, limit: int = 10, private=True) -> list[di
                 )
         except sqlite3.Error:
             pass
-    return rank(core + zim + extra, query, limit)
+    lexical = rank(core + zim + extra, query, depth)
+    if not semantic:
+        return lexical[:limit]
+    from .semantic import hybrid
+
+    return hybrid(dist, query, lexical, limit)
