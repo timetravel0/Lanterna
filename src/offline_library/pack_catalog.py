@@ -78,7 +78,10 @@ def download_pack(dist: Path, key: str, progress=None) -> dict:
 
 
 def core_total_bytes(dist: Path) -> int:
-    total = 0
+    from .navigation import graph
+
+    entry = graph(dist)
+    total = entry[1]["bytes"] if entry else 0
     if (dist / "semantic" / "enabled").exists():
         total += sum(
             f.stat().st_size for f in (dist / "semantic").iterdir() if f.is_file()

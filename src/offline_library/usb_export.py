@@ -76,6 +76,14 @@ def export_usb(repo: Path, dist: Path, dest: Path, include_vault: bool = False) 
     ):
         if (dist / name).exists():
             _copy(dist / name, out_dist / name)
+    from .navigation import graph, verify
+
+    entry = graph(dist)
+    if entry:
+        folder, meta = entry
+        verify(folder, meta)
+        for name in meta["tiles"]:
+            _copy(folder / name, out_dist / folder.name / name)
     if (dist / "semantic" / "enabled").exists():
         from .semantic import FILES, verify
 

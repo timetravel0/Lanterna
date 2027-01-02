@@ -12,11 +12,36 @@ tls_data = (
     ["--add-data", str(distrust) + os.pathsep + "."] if distrust.is_file() else []
 )
 
+routing = []
+try:
+    import valhalla
+except ImportError:
+    valhalla = None
+if valhalla:
+    binary = (
+        valhalla.PYVALHALLA_DIR
+        / "bin"
+        / ("valhalla_build_tiles.exe" if os.name == "nt" else "valhalla_build_tiles")
+    )
+    routing = [
+        "--add-binary",
+        str(binary) + os.pathsep + "valhalla/bin",
+        "--copy-metadata",
+        "pyvalhalla",
+    ]
+    if os.name == "nt":
+        routing += [
+            "--add-binary",
+            str(valhalla.PYVALHALLA_DIR.parent / "pyvalhalla.libs" / "*.dll")
+            + os.pathsep
+            + "pyvalhalla.libs",
+        ]
 os.chdir(Path(__file__).resolve().parents[1])
 PyInstaller.__main__.run(
     [
         "--onefile",
         *tls_data,
+        *routing,
         "--collect-binaries",
         "onnxruntime",
         "--copy-metadata",

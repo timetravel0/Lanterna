@@ -173,7 +173,7 @@
         "Regione alpina",
         "Alpine region"
       ],
-      "url": "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/liechtenstein-261231.osm.pbf",
       "sha256": "2cb8a925225c7cd2d3d2f54feda462f453159943ebfda5b0001b20509826e05d"
     },
     "coast": {
@@ -181,7 +181,7 @@
         "Regione costiera",
         "Coastal region"
       ],
-      "url": "https://download.geofabrik.de/europe/monaco-latest.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/monaco-261231.osm.pbf",
       "sha256": "c2b6fde8432e6bfbee34e2012a47ef0f4bfd7ca2b239f5e17ed88ebb41dba9ce"
     }
   }

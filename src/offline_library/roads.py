@@ -84,6 +84,21 @@ def region(d, url=SOURCE, digest=DIGEST, bbox=None):
                 if a and b and inside(*a[1:]) and inside(*b[1:]):
                     lines.append((a, b, foot, car, direction))
         compile_map(stage, lines, places, url, digest, addresses)
+        if not bbox:
+            from .navigation import build, verify
+
+            folder = build(stage, raw, digest)
+            if folder:
+                dest = d / folder.name
+                if dest.exists():
+                    verify(
+                        dest,
+                        json.loads((stage / "map-manifest.json").read_text())[
+                            "routing"
+                        ],
+                    )
+                else:
+                    folder.replace(dest)
         for name in ("roads.db", "places.db", "map.svg", "map-manifest.json"):
             (stage / name).replace(d / name)
 

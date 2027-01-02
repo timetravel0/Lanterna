@@ -2,7 +2,7 @@
 
 from contextlib import closing
 import sqlite3, json, math
-from .roads import route
+from .navigation import directions, graph, engine
 
 
 def query(d, path, p):
@@ -13,8 +13,7 @@ def query(d, path, p):
             for x, limit in zip(coords, [180, 90, 180, 90])
         ):
             raise ValueError("Bounds")
-        distance, points = route(d, coords[:2], coords[2:], p["mode"][0])
-        return dict(distance=distance, points=points)
+        return directions(d, coords[:2], coords[2:], p["mode"][0])
     with closing(sqlite3.connect(d / "roads.db")) as db:
         if path == "/tile":
             import mapbox_vector_tile as mvt
@@ -48,6 +47,7 @@ def query(d, path, p):
             "SELECT name,CAST(lon AS REAL),CAST(lat AS REAL),kind FROM places ORDER BY name"
         ).fetchall()
     return dict(
+        routing="Valhalla" if graph(d) and engine() else "Lanterna Basic",
         tiles=tiles,
         places=places,
         addresses=addresses,

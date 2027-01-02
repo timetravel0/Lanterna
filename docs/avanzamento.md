@@ -88,3 +88,19 @@ Linux x86_64, Core ampliato 223 documenti. Modello e tokenizer 127535388 byte, i
 Sulle nuove domande mediana a caldo 4,0 ms lessicale e 7,8 ms ibrida. Prima query ibrida nella serie di audit circa 632 ms. Test storico 50/50 con modello attivo. Il campione è piccolo, costruito sul contenuto disponibile. Il miglioramento non è uniforme. Mancano il benchmark esteso, il test ARM e la misura su macchine con poca RAM.
 
 Collaudo finale Linux. 28 test superati. Binario in cartella pulita con riavvio e cinque client simultanei. Dal browser a 390 px scaricati entrambi i file da zero su un Core già pronto, creato l'indice, eseguita una ricerca e ripristinata la modalità leggera. Corretto il packaging di una risorsa TLS richiesta da questa distribuzione Python. Copia USB simulata con modello attivo verificata, 90 file integri, 243422929 byte prima delle ultime note di collaudo. Nessun peso o dato scaricato nella release.
+
+## M14 · 1.0.0-rc5 · 2 gennaio 2027
+
+[Valhalla](https://github.com/valhalla/valhalla) tramite pyvalhalla 3.9.3, [licenza MIT](VALHALLA-LICENSE.txt). Compilazione locale con valhalla_build_tiles. Il server conserva una sola istanza del motore e serializza le chiamate di routing. Le indicazioni sono in italiano. Il browser carica le tile visibili, due richieste in parallelo, e conserva quelle visitate. La ricerca e la visualizzazione usano ancora la cartografia di Lanterna. Le regioni del catalogo sono fissate al 31 dicembre 2026 e corrispondono ai digest RC4. © OpenStreetMap contributors · ODbL 1.0.
+
+Prove Linux x86_64 sullo stesso estratto alpino da 3532517 byte e sulle stesse coordinate. Grafo Valhalla aggiuntivo 4669824 byte. Confronto con tools/compare_routing.py dopo una prima chiamata, mediana delle cinque successive. Misure del solo calcolo locale, senza browser. Il motore base minimizza la distanza, Valhalla usa costi per profilo.
+
+| Profilo | Base | Valhalla | Base ms | Valhalla ms | Indicazioni |
+|---|---:|---:|---:|---:|---:|
+| A piedi | 2833 m | 2847 m | 298,58 | 3,30 | 9 |
+| Auto | 2847 m | 2850 m | 109,03 | 2,53 | 7 |
+| Bici | assente | 3366 m | — | 2,45 | 16 |
+
+Prima chiamata Valhalla a piedi 88,44 ms. Percorso alternativo a piedi 3150 m, selezione ed export GPX testati. Risultati specifici di un tragitto, senza verifica sul terreno. Binario Linux 94259424 byte, avvio in cartella vuota con download e creazione grafo dal wizard. Test da Chromium a 390 px e da export USB simulato con 92 file verificati prima delle note finali. 31 test automatici e gate ricerca 50/50.
+
+Limiti aperti: una regione attiva, importazione grafica in memoria e zoom nativo 12, memoria delle tile visitate senza tetto, nessuna guida GPS continua o verifica dal vivo delle condizioni. I grafi precedenti possono occupare spazio residuo. Da provare su regioni estese, telefono, exFAT, Windows e macOS. Per Mac Intel il requisito pyvalhalla è escluso per assenza di wheel x86_64 in questa versione. Su Apple Silicon la wheel richiede macOS 15 o successivo. Il motore base resta disponibile sulle vecchie mappe. Nessuna promozione a stabile.

@@ -14,7 +14,9 @@ bilingual Italian/English, built for home and family: one search for
 practical guides, basic health, cooking, school, dictionary, your local
 map and family games — no account, no subscription, nothing for sale.
 
-## 1.0.0-rc4 · collaudo aperto
+## 1.0.0-rc5 · collaudo aperto
+
+Percorsi offline con Valhalla per le nuove regioni supportate, indicazioni in italiano e GPX. Per aggiornare una mappa RC4 selezionare nuovamente la regione in Configura. Vedi [installazione](docs/installazione.md).
 
 La ricerca lessicale resta predefinita. Per la ricerca ibrida apri Pacchetti e seleziona Attiva o ricostruisci. Il modello facoltativo richiede circa 128 MB e viene eseguito localmente sul Core.
 
